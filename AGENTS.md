@@ -72,7 +72,7 @@ Este es un **repo personal**: el dueño maneja las ramas y trabaja directo sobre
 | `docs/`                     | Notas de decisiones y cosas ya probadas                                                     |
 | `private-configs/`          | Backups reales. **GIT-IGNORED**                                                             |
 
-Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `git`,
+Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `phonebox`, `git`,
 `manual-installs` (manifiesto `apps.json` + docs).
 
 El backup de recuperación es **copiar la carpeta `private-configs/` completa** a un medio externo (USB,
@@ -131,8 +131,11 @@ El default de `-SourceRoot` es `private-configs/manual-installs`; para usar `Dow
 ```
 
 Tipos soportados: `installer` (ejecuta con `silentArgs`, acepta exit `0` y `3010`), `zip` (extrae en `destino`
-aplanando la carpeta interna) y `exe` (copia un binario portable sobre `destino`; **no** reinicia la app, así que
-si estaba abierta hay que cerrarla y volver a correr la etapa). La búsqueda **nunca** debe romper con StrictMode:
+aplanando la carpeta interna), `exe` (copia un binario portable sobre `destino`; **no** reinicia la app, así que
+si estaba abierta hay que cerrarla y volver a correr la etapa) y `script` (corre un `.ps1` del fabricante con `args`,
+por ejemplo el `setup.ps1` de PhoneBox con `-Yes -NoPhone`; se ejecuta la copia curada, nunca un `irm | iex`).
+Una entrada `script` con `"noAdmin": true` se salta con warning si la sesión está elevada, porque el instalador
+instala en el perfil del usuario. La búsqueda **nunca** debe romper con StrictMode:
 las claves de desinstalación sin `DisplayName` devuelven `$null`, y leer una propiedad de `$null` tira excepción.
 
 
@@ -242,6 +245,15 @@ script descubre que le falta elevación, tiene que **decirlo fuerte y salir limp
   Decisiones y descartes en `docs/audio-bluetooth.md`.
 - **Audio Bluetooth**: los auriculares exponen `Hands-Free` (mono, calidad de llamada) y A2DP (estéreo).
   La solución de raíz es destildar "Manos libres Telephony" en las propiedades del dispositivo.
+- **PhoneBox reemplaza al panel del celular (2026-12-13).** Agente local en `%LOCALAPPDATA%\PhoneBox\app` que sirve
+  el panel en `127.0.0.1:8765` y empuja el APK al teléfono por **adb** (lo instala su propio setup, por eso
+  `Google.PlatformTools` no está en `apps/winget-apps.txt`). No hay paquete en Winget ni entrada de desinstalación
+  (se instala por `setup.ps1`), así que el cleanup no lo ve: vive en `configs/manual-installs` como `tipo: "script"`.
+  Corre como el usuario y **no** acepta sesión elevada. La config (`config.json`, `usb-phones.json`, `lan-cert.pfx`)
+  tiene claves de integraciones y se respalda en `configs/phonebox`.
+- **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
+  (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de
+  terceros. Los instaladores quedan en `private-configs/manual-installs/{amd-chipset,deepseek-harness}`.
 
 ## Pendientes conocidos
 

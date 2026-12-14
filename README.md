@@ -22,6 +22,8 @@ It is designed to restore a machine to your preferred state quickly: install app
   run and kept up to date with a fast-forward pull.
 - Terminal setup (Windows Terminal, PowerShell profiles, Oh My Posh, fastfetch).
 - Wisp (launcher + dock that replaces the taskbar) configuration. Manual install, `config.toml` is versioned privately.
+- PhoneBox (phone panel for the PC) settings: pages, widgets and integrations. Manual install, `config.json` is versioned
+  privately because it holds integration keys.
 
 ## Repository layout
 
