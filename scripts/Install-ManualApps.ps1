@@ -68,6 +68,12 @@ function Expand-PathLike {
     return [System.Environment]::ExpandEnvironmentVariables($Value)
 }
 
+function Test-Elevated {
+    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+    return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
 # Busca en las tres ramas de desinstalacion y devuelve el DisplayName si esta
 # instalado. Sirve para no reinstalar lo que ya esta.
 function Get-InstalledDisplayName {
@@ -178,7 +184,11 @@ foreach ($app in $apps) {
         if ($archivoUnico) { $patrones = @($archivoUnico) }
     }
     if ($patrones.Count -eq 0) {
-        $patrones = @(if ($tipo -eq 'zip') { '*.zip' } else { '*.exe' })
+        $patrones = @(switch ($tipo) {
+                'zip' { '*.zip' }
+                'script' { '*.ps1' }
+                default { '*.exe' }
+            })
     }
 
     $archivo = Find-InstallerFile -Folder $carpeta -FlatFolder $SourceRoot -Patterns $patrones
@@ -266,6 +276,52 @@ foreach ($app in $apps) {
         }
         else {
             Write-SetupWarning "No se pudo copiar $nombre : el binario esta en ejecucion. Cerralo y volve a correr la etapa."
+            $fallidos++
+        }
+        continue
+    }
+
+    # Script de instalacion propio del fabricante (ej. PhoneBox: irm ... | iex).
+    # Se ejecuta el .ps1 curado en la bandeja; nunca se baja un script al vuelo.
+    if ($tipo -eq 'script') {
+        $detect = Expand-PathLike ([string](Get-AppValue $app 'detect' ''))
+
+        if ($detect -and (Test-Path -LiteralPath $detect) -and -not $Force) {
+            $versionActual = (Get-Item -LiteralPath $detect).VersionInfo.FileVersion
+            Write-SetupInfo "$nombre ya esta instalado$(if ($versionActual) { " (v$versionActual)" }) en $detect (usar -Force para reinstalar)."
+            $omitidos++
+            continue
+        }
+
+        # Hay instaladores que se niegan a correr elevados porque instalan en el
+        # perfil del usuario (PhoneBox lo hace a proposito).
+        if ((Get-AppValue $app 'noAdmin' $false) -and (Test-Elevated)) {
+            Write-SetupWarning "$nombre no se instala elevado: el agente corre como tu usuario. Relanza el setup sin admin."
+            $fallidos++
+            continue
+        }
+
+        $scriptArgs = @()
+        $extraArgs = [string](Get-AppValue $app 'args' '')
+        if ($extraArgs.Trim()) { $scriptArgs = @($extraArgs.Trim() -split '\s+') }
+
+        if ($DryRun) {
+            Write-SetupInfo "[dry run] ejecutaria powershell -File $($archivo.Name) $($scriptArgs -join ' ')"
+            continue
+        }
+
+        Write-SetupProgress -Activity 'Apps manuales' -Status "Ejecutando el instalador de $nombre"
+        $proc = Start-Process -FilePath 'powershell.exe' `
+            -ArgumentList (@('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $archivo.FullName) + $scriptArgs) `
+            -Wait -PassThru
+        Clear-SetupProgress
+
+        if ($proc.ExitCode -eq 0) {
+            Write-SetupSuccess "$nombre instalado (exit 0)."
+            $instalados++
+        }
+        else {
+            Write-SetupWarning "$nombre devolvio exit $($proc.ExitCode)."
             $fallidos++
         }
         continue

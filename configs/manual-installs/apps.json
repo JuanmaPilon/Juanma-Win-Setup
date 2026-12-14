@@ -3,7 +3,8 @@
   "_tipos": {
     "installer": "Se busca el primer 'patrones' que matchee y se ejecuta con silentArgs. Si silentArgs esta vacio, el instalador pide UI.",
     "zip": "Se busca 'patrones' (glob .zip) y se extrae en 'destino'. Si el zip trae una sola carpeta adentro, se aplana.",
-    "exe": "Binario portable de un solo archivo: se copia sobre 'destino' (ruta completa del .exe). No reinicia la app."
+    "exe": "Binario portable de un solo archivo: se copia sobre 'destino' (ruta completa del .exe). No reinicia la app.",
+    "script": "Script de instalacion del fabricante (.ps1): se ejecuta con 'args'. Si 'detect' apunta a un archivo, se usa para saber si ya esta."
   },
   "_busqueda": "Cada patron se busca primero en <SourceRoot>/<carpeta>/ y despues plano en <SourceRoot>/. Gana el archivo mas nuevo por fecha.",
   "apps": [
@@ -24,6 +25,15 @@
       "patrones": ["*alseye*.exe", "*alsaye*.exe", "*bem*.exe"],
       "silentArgs": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
       "detect": "ALSEYE"
+    },
+    {
+      "id": "amd-chipset",
+      "nombre": "AMD Chipset Software (B550)",
+      "tipo": "installer",
+      "carpeta": "amd-chipset",
+      "patrones": ["amd_chipset_software*.exe", "*chipset*.exe"],
+      "silentArgs": "/S",
+      "detect": "AMD Chipset Software"
     },
     {
       "id": "nvidia-app",
@@ -48,6 +58,25 @@
       ],
       "silentArgs": "",
       "detect": "Canon"
+    },
+    {
+      "id": "deepseek-harness",
+      "nombre": "DeepSeek Harness",
+      "tipo": "installer",
+      "carpeta": "deepseek-harness",
+      "patrones": ["deepseek-harness*.exe"],
+      "silentArgs": "/S",
+      "detect": "DeepSeek Harness"
+    },
+    {
+      "id": "phonebox",
+      "nombre": "PhoneBox (agente de PC)",
+      "tipo": "script",
+      "carpeta": "phonebox",
+      "patrones": ["setup.ps1"],
+      "args": "-Yes -NoPhone",
+      "noAdmin": true,
+      "detect": "%LOCALAPPDATA%\\PhoneBox\\app\\PhoneBoxAgent.exe"
     },
     {
       "id": "wisp",
