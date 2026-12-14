@@ -52,3 +52,6 @@ configs/wisp/**
 configs/phonebox/**
 !configs/phonebox/import.ps1
 !configs/phonebox/README.md
+configs/network/**
+!configs/network/import.ps1
+!configs/network/README.md
