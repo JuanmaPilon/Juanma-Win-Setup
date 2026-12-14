@@ -118,6 +118,7 @@ while ($true) {
             & (Join-Path $repoRoot 'scripts/Export-StartupApps.ps1')
             & (Join-Path $repoRoot 'scripts/Export-TerminalConfig.ps1')
             & (Join-Path $repoRoot 'scripts/Export-Wisp.ps1')
+            & (Join-Path $repoRoot 'scripts/Export-PhoneBox.ps1')
             Write-SetupRule
             Write-SetupSuccess 'Export completed: environment variables, PowerToys, Windows UI, startup apps, terminal and Wisp.'
         }

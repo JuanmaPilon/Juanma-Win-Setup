@@ -1,0 +1,82 @@
+# PhoneBox configuration
+
+[PhoneBox](https://github.com/ersinkoc/phonebox) (paquete `net.oxog.phonebox.deskpanel`) es un agente que corre en la PC
+y sirve un panel web en `http://127.0.0.1:8765`: el celular lo abre como dashboard y, por **adb**, puede despertar el
+teléfono, instalar/actualizar la app y caer a USB cuando el Wi-Fi se corta. También expone widgets de CPU/GPU/RAM,
+media, sesiones de agentes de IA y accesos a Steam, Jellyfin, Home Assistant, impresoras 3D, etc.
+
+## Dónde vive cada cosa
+
+| Ruta                                    | Qué es                                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| `%LOCALAPPDATA%\PhoneBox\app`           | el agente (`PhoneBoxAgent.exe`, ~179 MB). Lo instala su `setup.ps1`    |
+| `%APPDATA%\PhoneBox\config.json`        | **toda** la configuración: páginas, widgets, integraciones, claves     |
+| `%APPDATA%\PhoneBox\usb-phones.json`    | teléfonos autorizados por USB                                          |
+| `%APPDATA%\PhoneBox\lan-cert.pfx`       | certificado para emparejar el celular por Wi-Fi                        |
+| `%APPDATA%\PhoneBox\last-port`          | puerto de la última sesión (**estado**, no se restaura)                |
+| `%LOCALAPPDATA%\PhoneBox\agent.log`     | log del agente                                                         |
+
+Se exporta a `private-configs/phonebox/` y se restaura a `%APPDATA%\PhoneBox\`.
+
+> **`config.json` tiene secretos.** Guarda claves de las integraciones (Discord, Slack, Claude, ollama, MQTT, mail…).
+> Por eso el módulo está en `.gitignore` y el backup sólo vive en `private-configs/`, igual que el resto.
+
+## Instalación del programa
+
+No hay paquete en Winget. El camino oficial es su script:
+
+```powershell
+irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
+```
+
+Ese script baja el release de GitHub, **verifica el SHA-256** (y la procedencia del build si tenés `gh` logueado),
+instala **adb** si falta (vía Winget `Google.PlatformTools` o el zip de Google), copia el agente a
+`%LOCALAPPDATA%\PhoneBox\app`, crea el acceso del menú Inicio y, si decís que sí, el arranque con Windows y la app en
+el celular conectado por USB.
+
+Opciones útiles (todas documentadas arriba en el `.SYNOPSIS` del script):
+
+| Switch          | Para qué                                                             |
+| --------------- | -------------------------------------------------------------------- |
+| `-Yes`          | responde todo con el default, sin preguntas (modo desatendido)        |
+| `-NoPhone`      | no intenta instalar la app en un celular por USB                      |
+| `-NoAutostart`  | no crea el acceso en la carpeta Startup                              |
+| `-Version`      | instala una release puntual en vez de la última                       |
+| `-Port`         | cambia el puerto local (1024-65535, sin los que los browsers bloquean) |
+| `-DryRun`       | baja y verifica todo, no cambia nada                                  |
+
+En este repo lo corre `scripts/Install-ManualApps.ps1` con `tipo: "script"` y `args: "-Yes -NoPhone"`, usando la copia
+curada `private-configs/manual-installs/phonebox/setup.ps1` (no se baja un script al vuelo desde el setup). El celular
+se empareja después desde la UI: **Settings → General → Install the phone app** (USB) o **Wi-Fi & Tailscale → Pair a
+phone over Wi-Fi** (QR).
+
+## Flujo en una PC nueva
+
+1. Instalar PhoneBox (`scripts/Install-ManualApps.ps1`, o el one-liner de arriba) y abrirlo una vez para que cree
+   `%APPDATA%\PhoneBox\config.json`.
+2. Menú → **Import config backups** (o `configs\phonebox\import.ps1 -RepositoryRoot <repo>`).
+3. El import para el agente, escribe los archivos y lo vuelve a arrancar.
+
+No necesita admin, y de hecho **no se puede instalar elevado**: el agente corre como tu usuario y su `setup.ps1`
+aborta si detecta una sesión de administrador. Por eso el manifiesto lo marca `"noAdmin": true`.
+
+## Gotchas
+
+- **No está firmado.** Smart App Control (Windows 11) y algunos antivirus bloquean `PhoneBoxAgent.exe`. Con Smart App
+  Control en `On` el agente no arranca; el mismo `setup.ps1` lo avisa y pide no apagarlo (se puede activar de nuevo sin
+  resetear Windows sólo en builds viejas). Si el agente "no arranca", mirá `%LOCALAPPDATA%\PhoneBox\agent.log` y
+  Windows Security → App & browser control.
+- **Puerto 8765.** Si otro programa lo ocupa, el setup lo detecta, dice quién lo tiene y ofrece uno libre. Cambiarlo
+  afecta la URL del panel, los hooks de agentes de IA y el redirect de Spotify (el bridge del Copilot CLI no lo sigue:
+  hay que setear `PHONEBOX_URL` a mano).
+- **Se auto-actualiza** desde la UI (baja el zip del release y reinicia el agente solo). Correr el `setup.ps1` de nuevo
+  funciona como reparación o para forzar versión; las settings de `%APPDATA%\PhoneBox` se conservan.
+- **adb es la dependencia real** para USB. Sin adb, PhoneBox anda sólo por Wi-Fi. Viene de `Google.PlatformTools`, que
+  el propio setup instala — por eso no está en `apps/winget-apps.txt`.
+- **Un solo puerto, un solo agente.** Si alguna vez se instaló por Scoop (`scoop install phonebox`), el setup aborta:
+  las dos copias se pelean por el puerto. Desinstalar la de Scoop primero.
+- **Desinstalar:**
+  `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/scripts/uninstall.ps1))) [-Purge] [-Apk]`
+  (`-Purge` borra también las settings).
+- **Nunca dejar el agente corriendo desde `Downloads`**: el acceso de Startup guarda la ruta del `.exe`, y en otra PC esa
+  ruta no existe.

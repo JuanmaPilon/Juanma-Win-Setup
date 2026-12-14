@@ -49,3 +49,6 @@ configs/terminal/**
 configs/wisp/**
 !configs/wisp/import.ps1
 !configs/wisp/README.md
+configs/phonebox/**
+!configs/phonebox/import.ps1
+!configs/phonebox/README.md
