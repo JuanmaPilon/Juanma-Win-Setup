@@ -24,6 +24,8 @@ It is designed to restore a machine to your preferred state quickly: install app
 - Wisp (launcher + dock that replaces the taskbar) configuration. Manual install, `config.toml` is versioned privately.
 - PhoneBox (phone panel for the PC) settings: pages, widgets and integrations. Manual install, `config.json` is versioned
   privately because it holds integration keys.
+- Network adapter stability (Realtek Gaming 2.5GbE): Green Ethernet, EEE and interrupt moderation off, plus the
+  adapter's power saving disabled. The only stage that needs an elevated session.
 
 ## Repository layout
 

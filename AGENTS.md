@@ -72,7 +72,7 @@ Este es un **repo personal**: el dueño maneja las ramas y trabaja directo sobre
 | `docs/`                     | Notas de decisiones y cosas ya probadas                                                     |
 | `private-configs/`          | Backups reales. **GIT-IGNORED**                                                             |
 
-Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `phonebox`, `git`,
+Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `phonebox`, `network`, `git`,
 `manual-installs` (manifiesto `apps.json` + docs).
 
 El backup de recuperación es **copiar la carpeta `private-configs/` completa** a un medio externo (USB,
@@ -209,9 +209,11 @@ comillas, usuario distinto).
 
 ## Permisos de administrador
 
-Necesitan elevación: cualquier cosa de nivel máquina (`HKLM`, `%ProgramData%`, servicios). Hoy ningún módulo
-lo exige de forma obligatoria. El menú detecta si la sesión es admin y ofrece relanzarse elevado. Si un
-script descubre que le falta elevación, tiene que **decirlo fuerte y salir limpio** (no fallar a medias).
+Necesitan elevación: cualquier cosa de nivel máquina (`HKLM`, `%ProgramData%`, servicios). Hoy el único módulo que la
+necesita de forma real es `configs/network` (propiedades avanzadas del driver de red y `PnPCapabilities`); sin elevación
+escribir devuelve `Access is denied`. El menú detecta si la sesión es admin y ofrece relanzarse elevado. Si un
+script descubre que le falta elevación, tiene que **decirlo fuerte y salir limpio** (no fallar a medias): es lo que
+hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun` sin admin porque sólo lee.
 
 ## Trampas ya resueltas (no reintroducir)
 
@@ -254,6 +256,11 @@ script descubre que le falta elevación, tiene que **decirlo fuerte y salir limp
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
   (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de
   terceros. Los instaladores quedan en `private-configs/manual-installs/{amd-chipset,deepseek-harness}`.
+- **Red Realtek 2.5GbE: el link se caía a 0 Kbps (2026-12-13).** `configs/network/import.ps1` apaga Green Ethernet,
+  EEE, Advanced EEE, Interrupt Moderation y PowerSavingMode, y deja `PnPCapabilities=24`. El link quedaba en `Up`
+  pero sin pasar paquetes hasta reiniciar; la prueba que lo confirma es deshabilitar/habilitar el adaptador y ver
+  que vuelve sin reiniciar la PC. `Get-NetAdapterPowerManagement` no funciona en este chip: el ahorro de energía se
+  toca por la clave de clase. El driver recomendado (paquete NDIS "Not Support Power Saving") se instala a mano.
 
 ## Pendientes conocidos
 
