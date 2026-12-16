@@ -25,11 +25,11 @@ function Test-Elevated {
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
-# pnputil /restart-device needs elevation. On a logon scheduled task that means /RL HIGHEST.
-if (-not $DryRun -and -not (Test-Elevated)) {
-    Write-SetupWarning 'Este script necesita una sesion de administrador (pnputil /restart-device). Se omite.'
-    Write-SetupWarning 'Desde una consola elevada: .\scripts\Refresh-PhoneBoxUsb.ps1   (o programalo con /RL HIGHEST)'
-    return
+# Restarting the adb server works without admin; pnputil /restart-device does not. A non-elevated
+# run (for example the "Monitor-restart" Wisp shortcut) still tries the cheap fix first.
+$elevated = Test-Elevated
+if (-not $DryRun -and -not $elevated) {
+    Write-SetupWarning 'Sin sesion de administrador: solo puedo reiniciar el server de adb (no pnputil /restart-device).'
 }
 
 $logPath = Join-Path $env:LOCALAPPDATA 'PhoneBox\usb-refresh.log'
@@ -125,6 +125,12 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
             $ready = $true
             break
         }
+    }
+
+    if (-not $elevated) {
+        Write-RefreshLog "intento ${attempt}: adb = $(Get-AdbSummary $adb); sin admin no puedo reiniciar el dispositivo"
+        Write-SetupWarning "Intento ${attempt}/${Attempts}: adb todavia no ve el telefono. Para pnputil /restart-device hace falta una consola elevada (o reconectar el cable)."
+        break
     }
 
     $devices = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue |

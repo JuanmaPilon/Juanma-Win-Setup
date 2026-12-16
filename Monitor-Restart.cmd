@@ -1,5 +1,13 @@
 @echo off
-rem Reinicia la conexion USB del celular para PhoneBox (re-enumera el dispositivo).
-rem Dispara la tarea programada "PhoneBox USB refresh", que ya corre elevada:
-rem asi no hace falta UAC. La tarea la registra Install-PhoneBoxUsbTask.ps1.
-schtasks /Run /TN "PhoneBox USB refresh" >nul 2>&1
+rem Monitor-restart: reintenta la conexion USB del celular para PhoneBox.
+rem Lo llama el atajo "Monitor-restart" (launcher de Wisp / menu Inicio).
+rem Si la tarea programada "PhoneBox USB refresh" existe, la dispara: corre elevada y oculta.
+rem Si no existe (no se registro), corre el script directo y oculto; sin admin alcanza para
+rem reiniciar el server de adb, que es lo que destraba el boot.
+schtasks /Query /TN "PhoneBox USB refresh" >nul 2>&1
+if not errorlevel 1 (
+    schtasks /Run /TN "PhoneBox USB refresh" >nul 2>&1
+    exit /b 0
+)
+start "" /min powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0scripts\Refresh-PhoneBoxUsb.ps1" -WaitSeconds 0 -Attempts 2 -RetrySeconds 5
+exit /b 0
