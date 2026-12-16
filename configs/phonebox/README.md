@@ -128,5 +128,20 @@ Medidas y estado:
 ```
 
 - No hay opcion en PhoneBox para esto: el agente solo espera a que adb le informe el telefono.
+- **Boton manual `Monitor-restart`** (opcional): `Monitor-Restart.cmd` en la raiz dispara la misma tarea sin pedir UAC
+  (`schtasks /Run`). Para que aparezca en el launcher de Wisp (que indexa `shell:AppsFolder`) hay que crear el acceso
+  directo en el menu Inicio; el `Change.lnk` de `Toggle-Display.cmd` se crea igual:
+
+```powershell
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Monitor-restart.lnk")
+$sc.TargetPath = (Join-Path (Get-Location) 'Monitor-Restart.cmd')
+$sc.WorkingDirectory = (Get-Location).Path
+$sc.IconLocation = "$env:SystemRoot\System32\shell32.dll,238"
+$sc.WindowStyle = 7
+$sc.Save()
+```
+
+  En Wisp se busca `monitor` y se puede pinear al dock.
 - **Pendiente de confirmar:** que el `pnputil /restart-device` de verdad alcance cuando el handshake falla al boot;
   el replug manual sí funciona. Si la tarea no alcanza, revisar el hub/puerto USB donde esta conectado el telefono.
