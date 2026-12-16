@@ -9,5 +9,5 @@ if not errorlevel 1 (
     schtasks /Run /TN "PhoneBox USB refresh" >nul 2>&1
     exit /b 0
 )
-start "" /min powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0scripts\Refresh-PhoneBoxUsb.ps1" -WaitSeconds 0 -Attempts 2 -RetrySeconds 5
+start "" /b "%SystemRoot%\System32\conhost.exe" --headless "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0scripts\Refresh-PhoneBoxUsb.ps1" -WaitSeconds 0 -Attempts 2 -RetrySeconds 5
 exit /b 0

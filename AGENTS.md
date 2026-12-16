@@ -113,7 +113,7 @@ Etapas sueltas:
 | Importar configs        | `scripts/Import-Configs.ps1 -RepositoryRoot .` (propaga `-DryRun` a todos los importers)     | sí              |
 | Actualizar todo         | `scripts/Update-Apps.ps1 -RepositoryRoot .`                                                  | sí (sólo lista) |
 | Exportar todo           | opción 5 del menú, o `scripts/Export-<Modulo>.ps1`                                           | —               |
-| Finalize                | `scripts/Finalize.ps1 -RepositoryRoot .`                                                     | —               |
+| Finalize                | `scripts/Finalize.ps1 -RepositoryRoot .`                                                     | sí              |
 
 ### Apps manuales y la bandeja de instaladores
 
@@ -176,6 +176,24 @@ $sc.Save()
 ```
 
 En el launcher de Wisp aparece buscando `change` (o `monitor`), y se puede pinear al dock.
+
+### Fondos de pantalla por franja horaria (día / noche)
+
+`scripts/Set-Wallpaper.ps1` aplica un wallpaper al azar según la hora: de día (por defecto **09:00–19:00**)
+usa `Images\Wallpapers\Light Mode` y el resto `Dark Mode`, de `%USERPROFILE%\Juanma-Images` (lo clona
+`Clone-PersonalRepos.ps1`). Evita repetir el que ya está puesto, acepta `.jpg/.jpeg/.png/.bmp`, deja
+`WallpaperStyle=10` (Rellenar) y aplica con `SystemParametersInfo(SPI_SETDESKWALLPAPER)`.
+`-Band day|night` fuerza la franja y `-DryRun` no toca nada.
+
+`scripts/Install-WallpaperTask.ps1` registra la tarea programada **`Wallpaper rotation`** (no necesita admin):
+corre al iniciar sesión y cada `-IntervalHours` (default 2), con las franjas `-DayStart 09:00 -NightStart 19:00`.
+La acción usa `conhost.exe --headless powershell.exe ...` para **no abrir ninguna ventana**: con
+`powershell.exe -WindowStyle Hidden` (lo que usaba la tarea de PhoneBox) la consola igual parpadea un instante.
+`-Remove` la borra. Log de cada corrida: `%LOCALAPPDATA%\Win-Setup\wallpaper.log`.
+
+Está enganchado en `scripts/Finalize.ps1` (última etapa del setup): registra la tarea y aplica el fondo de la
+franja actual; si no está `Juanma-Images`, avisa y sigue. `SystemParametersInfo` pone el mismo archivo en todos
+los monitores (distinto por monitor requeriría `IDesktopWallpaper`).
 
 ## Cómo validar un cambio (obligatorio antes de dar por terminado)
 

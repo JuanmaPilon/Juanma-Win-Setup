@@ -41,7 +41,7 @@ if (-not $SkipConfigs) {
 }
 
 if (-not $SkipFinalize) {
-    & (Join-Path $repoRoot 'scripts/Finalize.ps1') -RepositoryRoot $repoRoot
+    & (Join-Path $repoRoot 'scripts/Finalize.ps1') -RepositoryRoot $repoRoot -DryRun:$DryRun
 }
 
 Write-SetupSuccess 'Setup completed.'

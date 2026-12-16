@@ -31,6 +31,10 @@ It is designed to restore a machine to your preferred state quickly: install app
   (`scripts/Install-PhoneBoxUsbTask.ps1`) and is currently not registered.
 - Network adapter stability (Realtek Gaming 2.5GbE): Green Ethernet, EEE and interrupt moderation off, plus the
   adapter's power saving disabled. The only stage that needs an elevated session.
+- Wallpaper rotation by time band: the `Wallpaper rotation` scheduled task (at logon + every 2 hours) picks a random
+  image from `%USERPROFILE%\Juanma-Images\Images\Wallpapers` — `Light Mode` from 09:00 to 19:00, `Dark Mode` the rest.
+  It runs headless (`conhost.exe --headless`, no console window) and is registered by the Finalize stage
+  (`scripts/Install-WallpaperTask.ps1` / `scripts/Set-Wallpaper.ps1`).
 
 ## Repository layout
 

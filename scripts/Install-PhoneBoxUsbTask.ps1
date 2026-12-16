@@ -54,15 +54,19 @@ if (-not (Test-Path -LiteralPath $refreshScript)) {
 }
 
 $currentUser = "$env:USERDOMAIN\$env:USERNAME"
-$arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$refreshScript`" -WaitSeconds $WaitSeconds"
+$conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+$powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+# conhost --headless lanza powershell.exe sin crear ventana: la tarea no hace parpadear una consola
+# (powershell.exe -WindowStyle Hidden igual muestra una fraccion de segundo).
+$arguments = "--headless `"$powershell`" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$refreshScript`" -WaitSeconds $WaitSeconds"
 
 if ($DryRun) {
     Write-SetupInfo "[dry run] registraria '$taskName' al iniciar sesion ($currentUser, privilegios mas altos):"
-    Write-SetupInfo "  powershell.exe $arguments"
+    Write-SetupInfo "  `"$conhost`" $arguments"
     return
 }
 
-$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arguments
+$action = New-ScheduledTaskAction -Execute $conhost -Argument $arguments
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
 $principal = New-ScheduledTaskPrincipal -UserId $currentUser -LogonType Interactive -RunLevel Highest
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
