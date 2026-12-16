@@ -97,3 +97,30 @@ aborta si detecta una sesión de administrador. Por eso el manifiesto lo marca `
   (`-Purge` borra también las settings).
 - **Nunca dejar el agente corriendo desde `Downloads`**: el acceso de Startup guarda la ruta del `.exe`, y en otra PC esa
   ruta no existe.
+
+## USB al iniciar Windows (Redmi 13C)
+
+En esta PC, tras reiniciar Windows el telefono (Redmi 13C, `VID_2717&PID_FF08`) queda visible para Windows pero
+`adb` no completa el handshake: `adb devices` aparece vacio o `unauthorized` y el log del agente dice
+`no phone connected, waiting...`. Recien al reconectar el cable queda `device`. El trace de adb muestra:
+
+```
+AdbUsbConnection: read received unexpected header length 0
+transport.cpp: ... IV4XQ8PR9TSSEAVK: connection terminated: read failed
+```
+
+Medidas y estado:
+
+- **USB selective suspend apagado** en el plan activo (Balanced y High performance). No alcanzo por si solo.
+- **El telefono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuracion USB?"*
+  marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexion.
+- `scripts/Refresh-PhoneBoxUsb.ps1` fuerza la re-enumeracion por software (lo mismo que desconectar y reconectar el cable)
+  con `pnputil /restart-device`. Requiere sesion elevada. Para que corra solo al iniciar sesion:
+
+```powershell
+# una vez, en una consola elevada (ajustar la ruta del repo)
+schtasks /Create /TN "PhoneBox USB refresh" /SC ONLOGON /RL HIGHEST /F `
+  /TR "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Users\<usuario>\Win-Setup\scripts\Refresh-PhoneBoxUsb.ps1"
+```
+
+- No hay opcion en PhoneBox para esto: el agente solo espera a que adb le informe el telefono.
