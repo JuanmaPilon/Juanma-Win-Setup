@@ -146,7 +146,7 @@ $ws = New-Object -ComObject WScript.Shell
 $sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Monitor-restart.lnk")
 $sc.TargetPath = (Join-Path (Get-Location) 'Monitor-Restart.cmd')
 $sc.WorkingDirectory = (Get-Location).Path
-$sc.IconLocation = "$env:SystemRoot\System32\shell32.dll,238"
+$sc.IconLocation = "$env:SystemRoot\System32\shell32.dll,196"
 $sc.WindowStyle = 7
 $sc.Save()
 ```

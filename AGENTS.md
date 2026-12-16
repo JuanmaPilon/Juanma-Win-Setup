@@ -161,14 +161,15 @@ y no hay setting que lo cambie.
 
 El atajo se llama **`Change`** y vive en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Change.lnk` porque Wisp
 sólo puede pinear apps de `shell:AppsFolder`. Ese `.lnk` tiene la ruta absoluta del repo, así que en otra
-máquina hay que recrearlo:
+máquina hay que recrearlo (icono `shell32.dll,15`, un monitor; los iconos de los atajos propios salen del
+`IconLocation` del `.lnk` porque Wisp no permite asignarlos):
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
 $sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Change.lnk")
 $sc.TargetPath = (Join-Path (Get-Location) 'Toggle-Display.cmd')
 $sc.WorkingDirectory = (Get-Location).Path
-$sc.IconLocation = "$env:SystemRoot\System32\DisplaySwitch.exe"
+$sc.IconLocation = "$env:SystemRoot\System32\shell32.dll,15"
 $sc.WindowStyle = 7
 $sc.Save()
 ```
