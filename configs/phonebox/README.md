@@ -50,6 +50,23 @@ curada `private-configs/manual-installs/phonebox/setup.ps1` (no se baja un scrip
 se empareja después desde la UI: **Settings → General → Install the phone app** (USB) o **Wi-Fi & Tailscale → Pair a
 phone over Wi-Fi** (QR).
 
+## Páginas y sensores
+
+El panel se arma con `pages` en `config.json`: cada página es una grilla de **12 columnas** con widgets. El catálogo
+completo (163 tipos) está en `%LOCALAPPDATA%\PhoneBox\app\widgets.json` y las 34 páginas prefabricadas en
+`templates.json` (`home`, `status`, `music-visualizer`, `ambient`, `daily`, ...). Se pueden mezclar widgets de
+distintos templates en una misma página.
+
+Si se edita `config.json` a mano hay que **parar el agente primero** (`Get-Process PhoneBoxAgent | Stop-Process`),
+escribir y volver a arrancarlo: si sigue corriendo, guarda su copia en memoria al cerrarse y pisa los cambios.
+`%APPDATA%\PhoneBox\config.json.bak-<timestamp>` es el backup que deja el import antes de tocar nada.
+
+Las métricas de CPU/GPU que no vienen de `nvidia-smi` (temperatura de CPU, potencia, hot spot, clock, VRAM) las saca
+de **LibreHardwareMonitor**, pegándole a su servidor web en el puerto de `libreHardwareMonitorPort` (8085). Si
+`http://127.0.0.1:8765/api/info` devuelve `"sensors": {"lhm": "unavailable"}`, los widgets de temperatura quedan
+vacíos aunque estén en la página. LHM tiene que estar corriendo **elevado** (usa PawnIO, que instala su propio
+paquete) con *Options → Remote Web Server → Run*; el `listenerPort` queda guardado en su `.config`.
+
 ## Flujo en una PC nueva
 
 1. Instalar PhoneBox (`scripts/Install-ManualApps.ps1`, o el one-liner de arriba) y abrirlo una vez para que cree
