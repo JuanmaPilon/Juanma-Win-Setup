@@ -115,12 +115,16 @@ Medidas y estado:
 - **El telefono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuracion USB?"*
   marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexion.
 - `scripts/Refresh-PhoneBoxUsb.ps1` fuerza la re-enumeracion por software (lo mismo que desconectar y reconectar el cable)
-  con `pnputil /restart-device`. Requiere sesion elevada. Para que corra solo al iniciar sesion:
+  con `pnputil /restart-device`. Requiere sesion elevada.
+- `scripts/Install-PhoneBoxUsbTask.ps1` registra la tarea programada que lo corre al iniciar sesion
+  (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una vez desde una consola elevada:
 
 ```powershell
-# una vez, en una consola elevada (ajustar la ruta del repo)
-schtasks /Create /TN "PhoneBox USB refresh" /SC ONLOGON /RL HIGHEST /F `
-  /TR "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Users\<usuario>\Win-Setup\scripts\Refresh-PhoneBoxUsb.ps1"
+.\scripts\Install-PhoneBoxUsbTask.ps1            # registra la tarea
+.\scripts\Install-PhoneBoxUsbTask.ps1 -DryRun    # muestra que haria
+.\scripts\Install-PhoneBoxUsbTask.ps1 -Remove    # la borra
 ```
 
 - No hay opcion en PhoneBox para esto: el agente solo espera a que adb le informe el telefono.
+- **Pendiente de confirmar:** que el `pnputil /restart-device` de verdad alcance cuando el handshake falla al boot;
+  el replug manual sí funciona. Si la tarea no alcanza, revisar el hub/puerto USB donde esta conectado el telefono.
