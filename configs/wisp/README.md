@@ -83,7 +83,7 @@ de la raíz del repo. En el launcher se busca por el nombre del `.lnk` y se pued
 | `Monitor-restart` | `Monitor-Restart.cmd` | `assets/icons/monitor-restart.ico` | reintenta la conexión USB del celular para PhoneBox       |
 
 El icono sale del `IconLocation` del `.lnk` (Wisp no tiene iconos propios para comandos ni pines). Los dos `.ico`
-son propios, con glifos de Material Design Icons (Apache 2.0) sobre un tile de color: ver `assets/icons/README.md`.
+son propios: los PNG aportados por el dueño, convertidos a `.ico` multi-tamaño (ver `assets/icons/README.md`).
 Wisp cachea los iconos al arrancar: después de cambiarlos, reiniciarlo (o *Rescan apps* desde el tray).
 
 Los `.lnk` guardan la ruta **absoluta** del repo (y la del `.ico`): en otra máquina hay que recrearlos (plantilla;

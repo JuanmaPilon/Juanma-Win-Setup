@@ -161,9 +161,9 @@ y no hay setting que lo cambie.
 
 El atajo se llama **`Change`** y vive en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Change.lnk` porque Wisp
 sólo puede pinear apps de `shell:AppsFolder`. Ese `.lnk` tiene la ruta absoluta del repo, así que en otra
-máquina hay que recrearlo (icono `assets\icons\change.ico`, un tile azul con dos monitores; los iconos de
+máquina hay que recrearlo (icono `assets\icons\change.ico`, un monitor con dos flechas; los iconos de
 los atajos propios salen del `IconLocation` del `.lnk` porque Wisp no permite asignarlos, y los `.ico`
-los genera el repo: ver `assets/icons/README.md`):
+los arma el repo desde los PNG de `assets/icons/src/`: ver `assets/icons/README.md`):
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
