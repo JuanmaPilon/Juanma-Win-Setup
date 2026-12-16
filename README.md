@@ -22,8 +22,13 @@ It is designed to restore a machine to your preferred state quickly: install app
   run and kept up to date with a fast-forward pull.
 - Terminal setup (Windows Terminal, PowerShell profiles, Oh My Posh, fastfetch).
 - Wisp (launcher + dock that replaces the taskbar) configuration. Manual install, `config.toml` is versioned privately.
+  Custom launcher shortcuts: `Change` (`Toggle-Display.cmd`, primary monitor toggle) and `Monitor-restart`
+  (`Monitor-Restart.cmd`, retry the phone USB connection). They are Start Menu `.lnk` files pointing to repo-root
+  `.cmd` scripts, so they must be recreated on another machine (see `configs/wisp/README.md`).
 - PhoneBox (phone panel for the PC) settings: pages, widgets and integrations. Manual install, `config.json` is versioned
-  privately because it holds integration keys.
+  privately because it holds integration keys. `scripts/Refresh-PhoneBoxUsb.ps1` retries the phone's USB connection
+  (log in `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`); the logon scheduled task is opt-in
+  (`scripts/Install-PhoneBoxUsbTask.ps1`) and is currently not registered.
 - Network adapter stability (Realtek Gaming 2.5GbE): Green Ethernet, EEE and interrupt moderation off, plus the
   adapter's power saving disabled. The only stage that needs an elevated session.
 

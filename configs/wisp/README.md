@@ -71,6 +71,32 @@ path = "C:\\Windows\\notepad.exe"
 No hay cajón de apps ni carpetas en el dock: lo más parecido es pinear las de uso diario y usar el launcher
 (bandeja vacía = apps recientes) o el menú Start (`Win`) para el resto.
 
+## Atajos propios en el launcher (`Change`, `Monitor-restart`)
+
+Wisp no tiene un campo de "comandos" propio: indexa el menú Inicio (`shell:AppsFolder`), así que un comando se
+agrega con un acceso directo en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\*.lnk` que apunte a un `.cmd`
+de la raíz del repo. En el launcher se busca por el nombre del `.lnk` y se puede pinear al dock.
+
+| Atajo             | Apunta a              | Qué hace                                                      |
+| ----------------- | --------------------- | ------------------------------------------------------------- |
+| `Change`          | `Toggle-Display.cmd`  | cambia el monitor principal (`Toggle-PrimaryDisplay.ps1`)     |
+| `Monitor-restart` | `Monitor-Restart.cmd` | reintenta la conexión USB del celular para PhoneBox           |
+
+Los `.lnk` guardan la ruta **absoluta** del repo: en otra máquina hay que recrearlos (plantilla; cambiar nombre,
+`.cmd` e ícono — `Change` usa `DisplaySwitch.exe` y `Monitor-restart` `shell32.dll,238`):
+
+```powershell
+$ws = New-Object -ComObject WScript.Shell
+$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Change.lnk")
+$sc.TargetPath = (Join-Path (Get-Location) 'Toggle-Display.cmd')
+$sc.WorkingDirectory = (Get-Location).Path
+$sc.IconLocation = "$env:SystemRoot\System32\DisplaySwitch.exe"
+$sc.WindowStyle = 7
+$sc.Save()
+```
+
+El detalle de `Monitor-restart` (y su tarea programada opcional) está en `configs/phonebox/README.md`.
+
 ## Paneles propios (`surfaces/`)
 
 Wisp permite agregar pantallas propias al launcher: son archivos `.toml` en `%APPDATA%\wisp\surfaces\` y se abren

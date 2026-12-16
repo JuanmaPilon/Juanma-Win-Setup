@@ -232,12 +232,14 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
 - **Apps instaladas fuera de Winget** no aparecen en `winget list`: el cleanup no las ve. Si una app se
   instaló a mano, hay que sacarla a mano o documentarla en `configs/manual-installs/README.md`.
 
-## Estado actual de las decisiones (2026-11)
+## Estado actual de las decisiones (2026-12)
 
 - **Wisp es la taskbar**: es un dock + launcher (Rust, ~2 MB, sin admin) que oculta
   la taskbar de Windows. Config en `%APPDATA%\wisp\config.toml` (un solo archivo), autostart vía
   `HKCU\...\Run` como `Wisp`. **No tiene paquete en Winget**: instalación manual en
   `%LOCALAPPDATA%\Programs\Wisp`. No tiene botón de Start en el dock (sólo el de búsqueda).
+  Wisp se auto-actualiza y parsea su config al arrancar; los comandos propios (`Change`, `Monitor-restart`) son
+  accesos `.lnk` del menú Inicio a `.cmd` de la raíz (no hay campo de comandos en Wisp), ver `configs/wisp/README.md`.
 - **FancyZones** cubre "abrir ventanas nuevas en el monitor activo" (`openWindowOnActiveMonitor = true`).
   No hace falta nada más para eso, y tener dos cosas compitiendo rompe el resultado.
 - **SoundSwitch es el switcher (2026-11-26).** El primer intento se descartó porque al cambiar de dispositivo,
@@ -253,6 +255,14 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   (se instala por `setup.ps1`), así que el cleanup no lo ve: vive en `configs/manual-installs` como `tipo: "script"`.
   Corre como el usuario y **no** acepta sesión elevada. La config (`config.json`, `usb-phones.json`, `lan-cert.pfx`)
   tiene claves de integraciones y se respalda en `configs/phonebox`.
+- **PhoneBox USB al boot y comando `monitor-restart` (2026-12-16).** Tras reiniciar Windows, adb no completa el
+  handshake con el Redmi 13C (`unauthorized` o vacío); lo que lo destraba es **reiniciar el server de adb**
+  (`kill-server` / `start-server`), no `pnputil /restart-device`. `scripts/Refresh-PhoneBoxUsb.ps1` hace el
+  reintento (log en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`; sin admin sólo reinicia el server de adb) y
+  `scripts/Install-PhoneBoxUsbTask.ps1` registra/borra la tarea `PhoneBox USB refresh` (al iniciar sesión,
+  `/RL HIGHEST`). **La tarea está desregistrada**: se sacó cuando se emparejó el teléfono por Wi-Fi; el atajo
+  `Monitor-restart` (`Monitor-Restart.cmd`) corre el script directo si la tarea no existe. El par por Wi-Fi no queda
+  recordado por defecto (`wifiAdb.autoConnect=false`, `phones: []`). Detalle en `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
   (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de
   terceros. Los instaladores quedan en `private-configs/manual-installs/{amd-chipset,deepseek-harness}`.
@@ -272,6 +282,7 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
 - Validar el bootstrap de repos en una máquina **limpia**: el flujo ya existe (`repos/personal-repos.txt`),
   pero todavía no se corrió en un Windows recién instalado, donde Git Credential Manager pide auth la
   primera vez. Nunca hardcodear la ruta del usuario.
+- Probar el emparejamiento Wi-Fi de PhoneBox con teléfono recordado/`autoConnect` (`configs/phonebox/README.md`).
 
 ## Dónde está el detalle
 

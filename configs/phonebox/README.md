@@ -100,40 +100,46 @@ aborta si detecta una sesión de administrador. Por eso el manifiesto lo marca `
 
 ## USB al iniciar Windows (Redmi 13C)
 
-En esta PC, tras reiniciar Windows el telefono (Redmi 13C, `VID_2717&PID_FF08`) queda visible para Windows pero
-`adb` no completa el handshake: `adb devices` aparece vacio o `unauthorized` y el log del agente dice
-`no phone connected, waiting...`. Recien al reconectar el cable queda `device`. El trace de adb muestra:
+En esta PC, tras reiniciar Windows el teléfono (Redmi 13C, `VID_2717&PID_FF08`) queda visible para Windows pero
+`adb` no completa el handshake: `adb devices` aparece vacío o `unauthorized` y el log del agente dice
+`no phone connected, waiting...`. Recién al reconectar el cable queda `device`. El trace de adb muestra:
 
 ```
 AdbUsbConnection: read received unexpected header length 0
 transport.cpp: ... IV4XQ8PR9TSSEAVK: connection terminated: read failed
 ```
 
-Medidas y estado:
+### Qué lo destraba
 
-- **USB selective suspend apagado** en el plan activo (Balanced y High performance). No alcanzo por si solo.
-- **El telefono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuracion USB?"*
-  marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexion.
-  Si el cartel reaparece igual despues de marcarlo, la autorizacion no esta persistiendo en el telefono y conviene
-  revisar `Ajustes > Opciones de desarrollador > Revocar autorizaciones de depuracion USB` y volver a aceptar.
-- `scripts/Refresh-PhoneBoxUsb.ps1` reintenta hasta que adb reporte el telefono como `device`. Primero prueba lo
-  barato: **reiniciar el server de adb** (`kill-server` + `start-server`), que es lo que destrabó el caso en la
-  practica; recien si eso no alcanza hace `pnputil /restart-device` (el equivalente a reconectar el cable) y vuelve a
-  reiniciar el server. `-Attempts 5`, `-RetrySeconds 20`; todo queda en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`
-  porque la tarea corre oculta. Si adb ya lo ve, no toca nada.
-- `scripts/Install-PhoneBoxUsbTask.ps1` registra la tarea programada que lo corre al iniciar sesion
-  (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una vez desde una consola elevada:
+Lo que resuelve el caso es **reiniciar el server de adb** (`adb kill-server` + `adb start-server`): el teléfono pasa
+a `device` al instante. `pnputil /restart-device` (el equivalente a reconectar el cable) solo **no alcanzó** en la
+prueba del boot.
 
-```powershell
-.\scripts\Install-PhoneBoxUsbTask.ps1            # registra la tarea
-.\scripts\Install-PhoneBoxUsbTask.ps1 -DryRun    # muestra que haria
-.\scripts\Install-PhoneBoxUsbTask.ps1 -Remove    # la borra
-```
+- **USB selective suspend apagado** en el plan activo (Balanced y High performance). No alcanza por sí solo.
+- **El teléfono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuración USB?"*
+  marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexión.
+  Si el cartel reaparece igual después de marcarlo, la autorización no está persistiendo en el teléfono y conviene
+  revisar `Ajustes > Opciones de desarrollador > Revocar autorizaciones de depuración USB` y volver a aceptar.
+- **Wi-Fi no es redundancia automática por sí solo.** `config.json` trae `wifiAdb.autoConnect: false` y la lista de
+  teléfonos recordados vacía hasta que se empareja marcando "recordar". Además Android apaga la depuración
+  inalámbrica al reiniciar el teléfono: hay que volver a activarla (y re-emparejar si cambia el puerto). Cómo se
+  consulta si PhoneBox tiene un teléfono Wi-Fi recordado:
 
-- No hay opcion en PhoneBox para esto: el agente solo espera a que adb le informe el telefono.
-- **Boton manual `Monitor-restart`** (opcional): `Monitor-Restart.cmd` en la raiz dispara la misma tarea sin pedir UAC
-  (`schtasks /Run`). Para que aparezca en el launcher de Wisp (que indexa `shell:AppsFolder`) hay que crear el acceso
-  directo en el menu Inicio; el `Change.lnk` de `Toggle-Display.cmd` se crea igual:
+  ```powershell
+  (Invoke-RestMethod 'http://127.0.0.1:8765/api/info' -TimeoutSec 3).wifiAdb | ConvertTo-Json -Depth 4
+  # autoConnect=false y phones=[]  -> no hay ningún teléfono Wi-Fi recordado
+  ```
+
+### Comando `monitor-restart` en el launcher de Wisp
+
+`Monitor-Restart.cmd` (raíz del repo) reintenta la conexión sin pedir UAC: si la tarea programada
+`PhoneBox USB refresh` existe la dispara (corre elevada y oculta); si no existe, corre
+`scripts/Refresh-PhoneBoxUsb.ps1` directo y oculto (`-WaitSeconds 0 -Attempts 2 -RetrySeconds 5`). Sin admin el
+script igual reinicia el server de adb (el paso de `pnputil` avisa que necesita elevación y se saltea). Todo queda
+en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`. Si adb ya ve el teléfono, no toca nada.
+
+Para que aparezca en el launcher de Wisp (que indexa `shell:AppsFolder`) hay que crear el acceso en el menú Inicio;
+el `.lnk` tiene la ruta absoluta del repo, así que en otra máquina hay que recrearlo:
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
@@ -145,6 +151,23 @@ $sc.WindowStyle = 7
 $sc.Save()
 ```
 
-  En Wisp se busca `monitor` y se puede pinear al dock.
-- **Pendiente de confirmar:** que el `pnputil /restart-device` de verdad alcance cuando el handshake falla al boot;
-  el replug manual sí funciona. Si la tarea no alcanza, revisar el hub/puerto USB donde esta conectado el telefono.
+En Wisp se busca `monitor` y se puede pinear al dock.
+
+### Tarea programada (opcional, hoy desregistrada)
+
+`scripts/Refresh-PhoneBoxUsb.ps1` es el reintento completo: espera a que Windows enumere el USB, chequea adb,
+reinicia el server y, si no alcanza, hace `pnputil /restart-device` y vuelve a reintentar
+(`-WaitSeconds 20 -Attempts 5 -RetrySeconds 20`). `scripts/Install-PhoneBoxUsbTask.ps1` registra la tarea que lo
+corre al iniciar sesión (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una vez desde una consola elevada:
+
+```powershell
+.\scripts\Install-PhoneBoxUsbTask.ps1            # registra la tarea
+.\scripts\Install-PhoneBoxUsbTask.ps1 -DryRun    # muestra qué haría
+.\scripts\Install-PhoneBoxUsbTask.ps1 -Remove    # la borra (necesita consola elevada)
+```
+
+**Estado (2026-12-16): la tarea está desregistrada.** Se registró para el boot por USB, pero al emparejar el
+teléfono por Wi-Fi el dueño pidió sacarla; ahora la conexión se reintenta a mano con `monitor-restart` cuando hace
+falta. Los scripts quedan en el repo por si vuelve a hacer falta el arranque automático.
+
+No hay opción en PhoneBox para esto: el agente solo espera a que adb le informe el teléfono.
