@@ -110,6 +110,23 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
         break
     }
 
+    # Cheap fix first: restart the adb server. After a boot the server PhoneBox started can
+    # miss the phone (adb devices empty) while the phone is fine; killing and starting the
+    # server makes adb enumerate the USB interfaces again, without touching the device.
+    if ($adb -and -not $DryRun) {
+        Write-RefreshLog "intento ${attempt}: reiniciando el server de adb"
+        & $adb kill-server 2>&1 | Out-Null
+        Start-Sleep -Seconds 1
+        & $adb start-server 2>&1 | Out-Null
+        Start-Sleep -Seconds 3
+        if (Test-AdbReady -AdbPath $adb) {
+            Write-RefreshLog "intento ${attempt}: conectado tras reiniciar el adb server ($(Get-AdbSummary $adb))"
+            Write-SetupSuccess "adb ve el telefono: $(Get-AdbSummary $adb)"
+            $ready = $true
+            break
+        }
+    }
+
     $devices = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue |
         Where-Object { $_.InstanceId -match $DevicePattern })
     if ($devices.Count -eq 0) {
@@ -120,7 +137,7 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
 
     if ($DryRun) {
         foreach ($device in $devices) {
-            Write-SetupInfo "[dry run] reiniciaria el dispositivo: $($device.FriendlyName) ($($device.InstanceId))"
+            Write-SetupInfo "[dry run] reiniciaria el adb server y el dispositivo: $($device.FriendlyName) ($($device.InstanceId))"
         }
         return
     }
@@ -139,6 +156,12 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
     }
 
     Start-Sleep -Seconds 8
+    if ($adb) {
+        & $adb kill-server 2>&1 | Out-Null
+        Start-Sleep -Seconds 1
+        & $adb start-server 2>&1 | Out-Null
+        Start-Sleep -Seconds 3
+    }
     if (Test-AdbReady -AdbPath $adb) {
         Write-RefreshLog "intento ${attempt}: conectado tras reiniciar ($(Get-AdbSummary $adb))"
         Write-SetupSuccess "adb ve el telefono: $(Get-AdbSummary $adb)"

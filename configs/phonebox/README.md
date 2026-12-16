@@ -114,10 +114,13 @@ Medidas y estado:
 - **USB selective suspend apagado** en el plan activo (Balanced y High performance). No alcanzo por si solo.
 - **El telefono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuracion USB?"*
   marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexion.
-- `scripts/Refresh-PhoneBoxUsb.ps1` fuerza la re-enumeracion por software (lo mismo que desconectar y reconectar el cable)
-  con `pnputil /restart-device`. Requiere sesion elevada. Reintenta hasta que adb reporte el telefono como `device`
-  (`-Attempts 5`, `-RetrySeconds 20`); todo queda en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log` porque la tarea corre
-  oculta. Si adb ya lo ve, no toca nada.
+  Si el cartel reaparece igual despues de marcarlo, la autorizacion no esta persistiendo en el telefono y conviene
+  revisar `Ajustes > Opciones de desarrollador > Revocar autorizaciones de depuracion USB` y volver a aceptar.
+- `scripts/Refresh-PhoneBoxUsb.ps1` reintenta hasta que adb reporte el telefono como `device`. Primero prueba lo
+  barato: **reiniciar el server de adb** (`kill-server` + `start-server`), que es lo que destrabó el caso en la
+  practica; recien si eso no alcanza hace `pnputil /restart-device` (el equivalente a reconectar el cable) y vuelve a
+  reiniciar el server. `-Attempts 5`, `-RetrySeconds 20`; todo queda en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`
+  porque la tarea corre oculta. Si adb ya lo ve, no toca nada.
 - `scripts/Install-PhoneBoxUsbTask.ps1` registra la tarea programada que lo corre al iniciar sesion
   (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una vez desde una consola elevada:
 
