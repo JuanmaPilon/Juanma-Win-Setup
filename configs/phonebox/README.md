@@ -115,7 +115,9 @@ Medidas y estado:
 - **El telefono puede quedar en `unauthorized`**: en el celular hay que aceptar *"¿Permitir depuracion USB?"*
   marcando **"Siempre permitir desde esta computadora"**; si no se marca, pregunta de nuevo en cada conexion.
 - `scripts/Refresh-PhoneBoxUsb.ps1` fuerza la re-enumeracion por software (lo mismo que desconectar y reconectar el cable)
-  con `pnputil /restart-device`. Requiere sesion elevada.
+  con `pnputil /restart-device`. Requiere sesion elevada. Reintenta hasta que adb reporte el telefono como `device`
+  (`-Attempts 5`, `-RetrySeconds 20`); todo queda en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log` porque la tarea corre
+  oculta. Si adb ya lo ve, no toca nada.
 - `scripts/Install-PhoneBoxUsbTask.ps1` registra la tarea programada que lo corre al iniciar sesion
   (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una vez desde una consola elevada:
 
