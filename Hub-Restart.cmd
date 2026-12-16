@@ -1,6 +1,6 @@
 @echo off
-rem Monitor-restart: reintenta la conexion USB del celular para PhoneBox.
-rem Lo llama el atajo "Monitor-restart" (launcher de Wisp / menu Inicio).
+rem hub-restart: reintenta la conexion USB del celular para PhoneBox.
+rem Lo llama el atajo "hub-restart" (launcher de Wisp / menu Inicio).
 rem Si la tarea programada "PhoneBox USB refresh" existe, la dispara: corre elevada y oculta.
 rem Si no existe (no se registro), corre el script directo y oculto; sin admin alcanza para
 rem reiniciar el server de adb, que es lo que destraba el boot.

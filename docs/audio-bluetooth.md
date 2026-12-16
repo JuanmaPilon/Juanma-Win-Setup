@@ -90,7 +90,7 @@ está el mouse, sin depender del toast. **No reemplaza un switcher**: no maneja 
 
 > **Monitor del toast (2026-11-26).** Windows no tiene setting ni API pública para elegir en qué monitor
 > aparecen las notificaciones. La vía que existía (un mod de terceros) se descartó junto con el resto de esas
-> herramientas; lo que queda es hacer principal el monitor que se está usando (`Toggle-Display.cmd`).
+> herramientas; lo que queda es hacer principal el monitor que se está usando (`Change-Monitor.cmd`).
 
 ## Protocolo de reintento de SoundSwitch
 

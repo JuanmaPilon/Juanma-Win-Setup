@@ -141,7 +141,7 @@ las claves de desinstalación sin `DisplayName` devuelven `$null`, y leer una pr
 
 ### Cambiar el monitor principal (modo trabajo / juego)
 
-`Toggle-Display.cmd` → `scripts/Toggle-PrimaryDisplay.ps1`, que usa **MultiMonitorTool** (NirSoft, portable,
+`Change-Monitor.cmd` → `scripts/Toggle-PrimaryDisplay.ps1`, que usa **MultiMonitorTool** (NirSoft, portable,
 en `%LOCALAPPDATA%\Programs\MultiMonitorTool`). Sirve para tener el Start, los toasts y los flyouts en el
 monitor que estás mirando sin dejar de usar el otro para juegos: Windows **siempre** los abre en el primario
 y no hay setting que lo cambie.
@@ -159,23 +159,23 @@ y no hay setting que lo cambie.
 `/SetNextPrimary` es la forma más corta de un toggle (rota el primario al siguiente monitor), útil si
 `/SetMonitors` resulta frágil en alguna configuración.
 
-El atajo se llama **`Change`** y vive en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Change.lnk` porque Wisp
-sólo puede pinear apps de `shell:AppsFolder`. Ese `.lnk` tiene la ruta absoluta del repo, así que en otra
+El atajo se llama **`change-monitor`** y vive en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\change-monitor.lnk`
+porque Wisp sólo puede pinear apps de `shell:AppsFolder`. Ese `.lnk` tiene la ruta absoluta del repo, así que en otra
 máquina hay que recrearlo (icono `assets\icons\change.ico`, un monitor con dos flechas; los iconos de
 los atajos propios salen del `IconLocation` del `.lnk` porque Wisp no permite asignarlos, y los `.ico`
 los arma el repo desde los PNG de `assets/icons/src/`: ver `assets/icons/README.md`):
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
-$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Change.lnk")
-$sc.TargetPath = (Join-Path (Get-Location) 'Toggle-Display.cmd')
+$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\change-monitor.lnk")
+$sc.TargetPath = (Join-Path (Get-Location) 'Change-Monitor.cmd')
 $sc.WorkingDirectory = (Get-Location).Path
 $sc.IconLocation = (Join-Path (Get-Location) 'assets\icons\change.ico')
 $sc.WindowStyle = 7
 $sc.Save()
 ```
 
-En el launcher de Wisp aparece buscando `change` (o `cha`), y se puede pinear al dock.
+En el launcher de Wisp aparece buscando `change` (o `monitor`), y se puede pinear al dock.
 
 ## Cómo validar un cambio (obligatorio antes de dar por terminado)
 
@@ -240,7 +240,7 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   la taskbar de Windows. Config en `%APPDATA%\wisp\config.toml` (un solo archivo), autostart vía
   `HKCU\...\Run` como `Wisp`. **No tiene paquete en Winget**: instalación manual en
   `%LOCALAPPDATA%\Programs\Wisp`. No tiene botón de Start en el dock (sólo el de búsqueda).
-  Wisp se auto-actualiza y parsea su config al arrancar; los comandos propios (`Change`, `Monitor-restart`) son
+  Wisp se auto-actualiza y parsea su config al arrancar; los comandos propios (`change-monitor`, `hub-restart`) son
   accesos `.lnk` del menú Inicio a `.cmd` de la raíz (no hay campo de comandos en Wisp), ver `configs/wisp/README.md`.
 - **FancyZones** cubre "abrir ventanas nuevas en el monitor activo" (`openWindowOnActiveMonitor = true`).
   No hace falta nada más para eso, y tener dos cosas compitiendo rompe el resultado.
@@ -257,13 +257,13 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   (se instala por `setup.ps1`), así que el cleanup no lo ve: vive en `configs/manual-installs` como `tipo: "script"`.
   Corre como el usuario y **no** acepta sesión elevada. La config (`config.json`, `usb-phones.json`, `lan-cert.pfx`)
   tiene claves de integraciones y se respalda en `configs/phonebox`.
-- **PhoneBox USB al boot y comando `monitor-restart` (2026-12-16).** Tras reiniciar Windows, adb no completa el
+- **PhoneBox USB al boot y comando `hub-restart` (2026-12-16).** Tras reiniciar Windows, adb no completa el
   handshake con el Redmi 13C (`unauthorized` o vacío); lo que lo destraba es **reiniciar el server de adb**
   (`kill-server` / `start-server`), no `pnputil /restart-device`. `scripts/Refresh-PhoneBoxUsb.ps1` hace el
   reintento (log en `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`; sin admin sólo reinicia el server de adb) y
   `scripts/Install-PhoneBoxUsbTask.ps1` registra/borra la tarea `PhoneBox USB refresh` (al iniciar sesión,
   `/RL HIGHEST`). **La tarea está desregistrada**: se sacó cuando se emparejó el teléfono por Wi-Fi; el atajo
-  `Monitor-restart` (`Monitor-Restart.cmd`) corre el script directo si la tarea no existe. El par por Wi-Fi no queda
+  `hub-restart` (`Hub-Restart.cmd`) corre el script directo si la tarea no existe. El par por Wi-Fi no queda
   recordado por defecto (`wifiAdb.autoConnect=false`, `phones: []`). Detalle en `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
   (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de

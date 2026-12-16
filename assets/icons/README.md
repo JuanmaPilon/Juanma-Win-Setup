@@ -1,12 +1,12 @@
 # Iconos de los atajos de Wisp
 
-`change.ico` y `monitor-restart.ico` son los iconos de los accesos del menú Inicio que usa el launcher de Wisp
-(`Change.lnk` y `Monitor-restart.lnk`, ver `configs/wisp/README.md`).
+`change.ico` y `hub.ico` son los iconos de los accesos del menú Inicio que usa el launcher de Wisp
+(`change-monitor.lnk` y `hub-restart.lnk`, ver `configs/wisp/README.md`).
 
-| Archivo               | Atajo             | Fuente (PNG 512×512) | Qué representa                                 |
-| --------------------- | ----------------- | -------------------- | ---------------------------------------------- |
-| `change.ico`          | `Change`          | `src/exchange.png`   | monitor con dos flechas (cambio de pantalla)   |
-| `monitor-restart.ico` | `Monitor-restart` | `src/reboot.png`     | teléfono con flechas circulares (reconectar)   |
+| Archivo      | Atajo            | Fuente (PNG 512×512) | Qué representa                                 |
+| ------------ | ---------------- | -------------------- | ---------------------------------------------- |
+| `change.ico` | `change-monitor` | `src/change.png`     | monitor con dos flechas (cambio de pantalla)   |
+| `hub.ico`    | `hub-restart`    | `src/hub.png`        | teléfono con flechas circulares (reconectar)   |
 
 Detalles de construcción:
 

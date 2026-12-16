@@ -26,7 +26,7 @@ function Test-Elevated {
 }
 
 # Restarting the adb server works without admin; pnputil /restart-device does not. A non-elevated
-# run (for example the "Monitor-restart" Wisp shortcut) still tries the cheap fix first.
+# run (for example the "hub-restart" Wisp shortcut) still tries the cheap fix first.
 $elevated = Test-Elevated
 if (-not $DryRun -and -not $elevated) {
     Write-SetupWarning 'Sin sesion de administrador: solo puedo reiniciar el server de adb (no pnputil /restart-device).'

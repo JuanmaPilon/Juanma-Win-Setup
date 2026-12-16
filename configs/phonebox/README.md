@@ -130,9 +130,9 @@ prueba del boot.
   # autoConnect=false y phones=[]  -> no hay ningún teléfono Wi-Fi recordado
   ```
 
-### Comando `monitor-restart` en el launcher de Wisp
+### Comando `hub-restart` en el launcher de Wisp
 
-`Monitor-Restart.cmd` (raíz del repo) reintenta la conexión sin pedir UAC: si la tarea programada
+`Hub-Restart.cmd` (raíz del repo) reintenta la conexión sin pedir UAC: si la tarea programada
 `PhoneBox USB refresh` existe la dispara (corre elevada y oculta); si no existe, corre
 `scripts/Refresh-PhoneBoxUsb.ps1` directo y oculto (`-WaitSeconds 0 -Attempts 2 -RetrySeconds 5`). Sin admin el
 script igual reinicia el server de adb (el paso de `pnputil` avisa que necesita elevación y se saltea). Todo queda
@@ -143,15 +143,15 @@ el `.lnk` tiene la ruta absoluta del repo, así que en otra máquina hay que rec
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
-$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Monitor-restart.lnk")
-$sc.TargetPath = (Join-Path (Get-Location) 'Monitor-Restart.cmd')
+$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\hub-restart.lnk")
+$sc.TargetPath = (Join-Path (Get-Location) 'Hub-Restart.cmd')
 $sc.WorkingDirectory = (Get-Location).Path
-$sc.IconLocation = (Join-Path (Get-Location) 'assets\icons\monitor-restart.ico')
+$sc.IconLocation = (Join-Path (Get-Location) 'assets\icons\hub.ico')
 $sc.WindowStyle = 7
 $sc.Save()
 ```
 
-En Wisp se busca `monitor` y se puede pinear al dock.
+En Wisp se busca `hub` (o `restart`) y se puede pinear al dock.
 
 ### Tarea programada (opcional, hoy desregistrada)
 
@@ -167,7 +167,7 @@ corre al iniciar sesión (`PhoneBox USB refresh`, `/RL HIGHEST`). Se corre una v
 ```
 
 **Estado (2026-12-16): la tarea está desregistrada.** Se registró para el boot por USB, pero al emparejar el
-teléfono por Wi-Fi el dueño pidió sacarla; ahora la conexión se reintenta a mano con `monitor-restart` cuando hace
+teléfono por Wi-Fi el dueño pidió sacarla; ahora la conexión se reintenta a mano con `hub-restart` cuando hace
 falta. Los scripts quedan en el repo por si vuelve a hacer falta el arranque automático.
 
 No hay opción en PhoneBox para esto: el agente solo espera a que adb le informe el teléfono.

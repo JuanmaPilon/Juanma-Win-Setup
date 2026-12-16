@@ -71,16 +71,16 @@ path = "C:\\Windows\\notepad.exe"
 No hay cajón de apps ni carpetas en el dock: lo más parecido es pinear las de uso diario y usar el launcher
 (bandeja vacía = apps recientes) o el menú Start (`Win`) para el resto.
 
-## Atajos propios en el launcher (`Change`, `Monitor-restart`)
+## Atajos propios en el launcher (`change-monitor`, `hub-restart`)
 
 Wisp no tiene un campo de "comandos" propio: indexa el menú Inicio (`shell:AppsFolder`), así que un comando se
 agrega con un acceso directo en `%APPDATA%\Microsoft\Windows\Start Menu\Programs\*.lnk` que apunte a un `.cmd`
 de la raíz del repo. En el launcher se busca por el nombre del `.lnk` y se puede pinear al dock.
 
-| Atajo             | Apunta a              | Icono                          | Qué hace                                                      |
-| ----------------- | --------------------- | ------------------------------ | ------------------------------------------------------------- |
-| `Change`          | `Toggle-Display.cmd`  | `assets/icons/change.ico`      | cambia el monitor principal (`Toggle-PrimaryDisplay.ps1`)     |
-| `Monitor-restart` | `Monitor-Restart.cmd` | `assets/icons/monitor-restart.ico` | reintenta la conexión USB del celular para PhoneBox       |
+| Atajo            | Apunta a             | Icono                     | Qué hace                                                  |
+| ---------------- | -------------------- | ------------------------- | --------------------------------------------------------- |
+| `change-monitor` | `Change-Monitor.cmd` | `assets/icons/change.ico` | cambia el monitor principal (`Toggle-PrimaryDisplay.ps1`) |
+| `hub-restart`    | `Hub-Restart.cmd`    | `assets/icons/hub.ico`    | reintenta la conexión USB del celular para PhoneBox       |
 
 El icono sale del `IconLocation` del `.lnk` (Wisp no tiene iconos propios para comandos ni pines). Los dos `.ico`
 son propios: los PNG aportados por el dueño, convertidos a `.ico` multi-tamaño (ver `assets/icons/README.md`).
@@ -91,15 +91,15 @@ cambiar nombre, `.cmd` e icono):
 
 ```powershell
 $ws = New-Object -ComObject WScript.Shell
-$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Change.lnk")
-$sc.TargetPath = (Join-Path (Get-Location) 'Toggle-Display.cmd')
+$sc = $ws.CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\change-monitor.lnk")
+$sc.TargetPath = (Join-Path (Get-Location) 'Change-Monitor.cmd')
 $sc.WorkingDirectory = (Get-Location).Path
 $sc.IconLocation = (Join-Path (Get-Location) 'assets\icons\change.ico')
 $sc.WindowStyle = 7
 $sc.Save()
 ```
 
-El detalle de `Monitor-restart` (y su tarea programada opcional) está en `configs/phonebox/README.md`.
+El detalle de `hub-restart` (y su tarea programada opcional) está en `configs/phonebox/README.md`.
 
 ## Paneles propios (`surfaces/`)
 
