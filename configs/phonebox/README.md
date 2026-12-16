@@ -52,20 +52,83 @@ phone over Wi-Fi** (QR).
 
 ## Páginas y sensores
 
-El panel se arma con `pages` en `config.json`: cada página es una grilla de **12 columnas** con widgets. El catálogo
-completo (163 tipos) está en `%LOCALAPPDATA%\PhoneBox\app\widgets.json` y las 34 páginas prefabricadas en
+El panel se arma con `pages` en `config.json`: cada página es una grilla de **12 × 6** con widgets. El catálogo
+completo (164 tipos) está en `%LOCALAPPDATA%\PhoneBox\app\widgets.json` y las 34 páginas prefabricadas en
 `templates.json` (`home`, `status`, `music-visualizer`, `ambient`, `daily`, ...). Se pueden mezclar widgets de
-distintos templates en una misma página.
+distintos templates en una misma página. Qué widget se probó y qué necesita cada uno: `docs/phonebox-widgets.md`.
 
-Si se edita `config.json` a mano hay que **parar el agente primero** (`Get-Process PhoneBoxAgent | Stop-Process`),
-escribir y volver a arrancarlo: si sigue corriendo, guarda su copia en memoria al cerrarse y pisa los cambios.
-`%APPDATA%\PhoneBox\config.json.bak-<timestamp>` es el backup que deja el import antes de tocar nada.
+### Páginas actuales (2026-12-16)
+
+El `config.json` de `private-configs/phonebox` tiene **32 páginas**: `home`, **21 páginas de prueba** (`test-*`) y
+las 10 originales (`status`, `work`→GitHub, `music`, `system`, `procs`, `deck`, `focus`, `daily`, `ambient`, `world`).
+
+- **Home compacta**: `clock` 6×5 (status + weather), `media` 6×5 y los 4 `stat` (cpu, gpu, ram, net) en una sola
+  franja de 3×1 abajo. A `h=1` la tile pierde la mini gráfica (sparkline); con `h=2` vuelve.
+- **Sin IA**: se sacó la página `ai` (AI quotas) y los widgets `quotas`, `quotaring` y `sessions` (PhoneBox todavía
+  no soporta DeepSeek). Los bloques de integraciones de IA en la raíz (`claude`, `codexBar`, `cursor`, …) quedan con
+  sus defaults: la app los reescribe igual y no se muestran en ningún lado.
+- **`display.idleReturnSec = 0`**: en *Display*, "Back home after (seconds without a touch, 0 = never)". El panel ya
+  no vuelve solo al home por inactividad (y ninguna página tiene override `idleSec`).
+- **`status`** reacomodada tras sacar los rings: `battery` 0,0 3×3, `volume` 0,3 3×3, `topprocs` 3,0 9×6.
+- **`work`** quedó con sólo el widget `github` (0,0 12×6) y se renombró a **GitHub**; necesita el CLI `gh` en el PATH
+  (hoy falla con "cannot find gh").
+- Las páginas **`test-*`** son para elegir combinaciones; cuando el dueño decida cuáles van, se borran las que
+  sobren. `pagebuttons` (sin `ids`) sirve de índice de todas las páginas.
+
+### Editar `config.json` a mano
+
+Hay que **parar el agente primero** (`Get-Process PhoneBoxAgent | Stop-Process`), escribir y volver a arrancarlo:
+si sigue corriendo, guarda su copia en memoria al cerrarse y pisa los cambios.
+`%APPDATA%\PhoneBox\config.json.bak-<timestamp>` es el backup que deja el import antes de tocar nada (y el que
+conviene hacer a mano antes de cada edición).
+
+- Relanzar el agente: `Start-Process "$env:LOCALAPPDATA\PhoneBox\app\PhoneBoxAgent.exe" -WorkingDirectory "$env:LOCALAPPDATA\PhoneBox\app"`
+  (es lo que apunta el acceso de Startup `PhoneBox.lnk`).
+- El archivo es **UTF-8 con BOM**: escribirlo con
+  `[System.IO.File]::WriteAllText($p, $json, (New-Object System.Text.UTF8Encoding($true)))`.
+- **Trampa**: un `.ps1` escrito por pwsh (UTF-8 sin BOM) y corrido con `powershell.exe` (5.1) se lee como ANSI y rompe
+  los acentos (`"Música"` → `"MÃºsica"`). Correr el script con `pwsh` o usar `[char]::ConvertFromUtf32(0x1F3B5)` para
+  los iconos.
+- Después de cambios reales: `scripts/Export-PhoneBox.ps1` para actualizar `private-configs/phonebox`.
 
 Las métricas de CPU/GPU que no vienen de `nvidia-smi` (temperatura de CPU, potencia, hot spot, clock, VRAM) las saca
 de **LibreHardwareMonitor**, pegándole a su servidor web en el puerto de `libreHardwareMonitorPort` (8085). Si
 `http://127.0.0.1:8765/api/info` devuelve `"sensors": {"lhm": "unavailable"}`, los widgets de temperatura quedan
 vacíos aunque estén en la página. LHM tiene que estar corriendo **elevado** (usa PawnIO, que instala su propio
 paquete) con *Options → Remote Web Server → Run*; el `listenerPort` queda guardado en su `.config`.
+
+## Integración con Discord
+
+Los widgets de Discord muestran el canal de voz en el que estás y permiten **mute / deafen / colgar** desde el
+panel. PhoneBox habla con la **app de escritorio de Discord** por su IPC local (nada pasa por un servidor). Como
+Discord no tiene un login compartido, hay que crear una aplicación propia de Discord una vez (~5 minutos, gratis):
+
+1. En el [Developer Portal](https://discord.com/developers/applications) → **New Application** (por ejemplo `PhoneBox`).
+2. En **OAuth2 → Redirects** agregar exactamente `http://127.0.0.1` (tiene que ser el **primero**) y guardar.
+3. Copiar el **Client ID**; con **Reset Secret** obtener el **Client Secret** (se muestra una sola vez).
+4. En PhoneBox → Settings → General → **Discord**: activar *Connect to the Discord app on this PC*, pegar ID y
+   secreto, guardar. Discord pide *Authorize* una vez (si rechaza, agregar tu cuenta en **App Testers** del portal).
+5. El secreto queda en `config.json` (por eso el módulo es privado) y el token en `discord-token.json`; si hay que
+   rehacer el login, se borra ese archivo.
+
+Opciones de Settings → General → Discord que el dueño dejó activas: **Let shortcuts and custom widgets control
+Discord** (`discord.allowControl` → `POST /api/discord/mute|deafen|leave|join|inputmode` funcionan sin depender de
+un widget), **Show Discord chat** (`chat`) y **Start and stop Discord screen shares** (`screenShare`).
+
+| Widget             | Tamaño | Qué hace                                                                                                                                          |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `discord`          | 4×5    | Servidor + lista de canales de voz, canal actual con miembros y botones mic/sound/leave. Layout `focus` = "side by side" (canales, chat, screen). |
+| `discord-bar`      | 12×1   | Barra del canal actual con mic/sound/leave. `callButtons: true` = **dos botones grandes de Mute y Deafen**. `autoHide: false` la deja siempre visible. |
+| `discord-chat`     | 6×4    | Chat del canal activo (sólo lectura; necesita `chat`).                                                                                            |
+| `discord-pings`    | 12×1   | Ticker de DMs y menciones recientes.                                                                                                               |
+| `discord-controls` | 6×4    | Control Deck: controles de mute/deafen por **atajo** (sin integración; se asignan en Control Deck).                                                |
+
+- `control` viene **apagado** por defecto: sin eso el widget sólo muestra estado.
+- Fuera de un canal de voz la barra dice "Not in a voice channel" (y con `autoHide: true` se esconde).
+- Probado en esta PC: `GET /api/discord` devolvió `connected: true` (usuario `Azzaio`) y `POST /api/discord/mute`
+  alternó `muted` de verdad (se probó y se dejó como estaba).
+- Sin integrar Discord, los widgets de PC que mutean algo son `panic-mute` (audios + micrófonos) y `mics-camera-off`
+  (micrófonos + cámara de OBS).
 
 ## Flujo en una PC nueva
 

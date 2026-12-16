@@ -283,6 +283,14 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   `/RL HIGHEST`). **La tarea está desregistrada**: se sacó cuando se emparejó el teléfono por Wi-Fi; el atajo
   `hub-restart` (`Hub-Restart.cmd`) corre el script directo si la tarea no existe. El par por Wi-Fi no queda
   recordado por defecto (`wifiAdb.autoConnect=false`, `phones: []`). Detalle en `configs/phonebox/README.md`.
+- **Panel de PhoneBox personalizado y Discord (2026-12-16).** El `config.json` privado tiene 32 páginas: `home`
+  compacta (reloj/media 6×5 y los 4 `stat` cpu/gpu/ram/net en una franja de 3×1), sin página ni widgets de IA
+  (`quotas`, `quotaring`, `sessions`; DeepSeek todavía sin soporte), `display.idleReturnSec = 0` (no vuelve solo al
+  home) y **21 páginas `test-*`** para elegir combinaciones (se borran cuando el dueño elija). Integración de
+  **Discord** activa (app propia en el Developer Portal, `discord.enabled`, secreto en `config.json`,
+  `allowControl=true`): widgets `discord`, `discord-bar` (`callButtons` = botones grandes de mute/deafen),
+  `discord-chat`, `discord-pings`. Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el
+  config y setup de Discord: `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
   (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de
   terceros. Los instaladores quedan en `private-configs/manual-installs/{amd-chipset,deepseek-harness}`.
@@ -303,11 +311,13 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   pero todavía no se corrió en un Windows recién instalado, donde Git Credential Manager pide auth la
   primera vez. Nunca hardcodear la ruta del usuario.
 - Probar el emparejamiento Wi-Fi de PhoneBox con teléfono recordado/`autoConnect` (`configs/phonebox/README.md`).
+- Decidir qué páginas `test-*` de PhoneBox quedan como definitivas y borrar las demás (ver `docs/phonebox-widgets.md`).
 
 ## Dónde está el detalle
 
 - `README.md` — visión general y quick start.
 - `docs/README.md` — índice de notas de decisiones.
 - `docs/audio-bluetooth.md` — audio/Bluetooth: qué se probó y por qué.
+- `docs/phonebox-widgets.md` — widgets de PhoneBox probados y qué necesita cada uno.
 - `configs/<mod>/README.md` — cada módulo, con sus gotchas.
 - `configs/manual-installs/README.md` — apps sin paquete en Winget.

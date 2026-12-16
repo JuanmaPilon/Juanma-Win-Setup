@@ -12,6 +12,7 @@ This directory will hold the decision records and maintenance notes for this rep
 ## Existing notes
 
 - [audio-bluetooth.md](audio-bluetooth.md) — perfil Hands-Free de auriculares Bluetooth, toasts en el monitor equivocado, el protocolo de reintento de SoundSwitch y las herramientas evaluadas.
+- [phonebox-widgets.md](phonebox-widgets.md) — inventario de widgets de PhoneBox probados (qué funciona, qué pide config y qué no sirve en Windows).
 
 ## Notes on Winget bootstrap
 

@@ -28,7 +28,9 @@ It is designed to restore a machine to your preferred state quickly: install app
 - PhoneBox (phone panel for the PC) settings: pages, widgets and integrations. Manual install, `config.json` is versioned
   privately because it holds integration keys. `scripts/Refresh-PhoneBoxUsb.ps1` retries the phone's USB connection
   (log in `%LOCALAPPDATA%\PhoneBox\usb-refresh.log`); the logon scheduled task is opt-in
-  (`scripts/Install-PhoneBoxUsbTask.ps1`) and is currently not registered.
+  (`scripts/Install-PhoneBoxUsbTask.ps1`) and is currently not registered. Includes the Discord integration
+  (`discord` / `discord-bar` widgets for mute/deafen; needs your own Discord application — see `configs/phonebox/README.md`)
+  and a set of `test-*` pages kept until the final panel is picked (`docs/phonebox-widgets.md`).
 - Network adapter stability (Realtek Gaming 2.5GbE): Green Ethernet, EEE and interrupt moderation off, plus the
   adapter's power saving disabled. The only stage that needs an elevated session.
 - Wallpaper rotation by time band: the `Wallpaper rotation` scheduled task (at logon + every 2 hours) picks a random
