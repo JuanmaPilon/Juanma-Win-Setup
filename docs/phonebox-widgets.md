@@ -1,6 +1,6 @@
-# PhoneBox: widgets probados (2026-12-16)
+# PhoneBox: widgets probados (2026-12-16, ampliado 2026-12-17)
 
-Inventario de lo que se probó en el panel entre el 2026-12-15 y el 2026-12-16 armando las páginas `test-*` de
+Inventario de lo que se probó en el panel entre el 2026-12-15 y el 2026-12-17 armando las páginas `test-*` de
 `config.json`. Sirve para decidir qué poner en las páginas definitivas sin volver a probar todo.
 
 - Catálogo: 164 tipos en `%LOCALAPPDATA%\PhoneBox\app\widgets.json`; plantillas: 34 en `templates.json`.
@@ -62,6 +62,29 @@ Inventario de lo que se probó en el panel entre el 2026-12-15 y el 2026-12-16 a
 | `docker` | Docker instalado (acá dice "Docker not installed") |
 | `rules` | reglas de automatización creadas en Settings |
 
+## Discord: layouts y tamaños (2026-12-17)
+
+- `discord` layout **`list`**: tarjeta con canal + fila de iconos chicos (mic, sound, push-to-talk, chat, leave,
+  screen) + chips de miembros (+ lista de canales si `channels`, notificaciones si `notifications`).
+- `discord` layout **`focus`**: es el único con **botones redondos grandes** (~50 px en 12×6) y el único con la
+  pestaña **Soundboard**. Columnas fijas 48 % / 52 %; con `channels: false` se va el selector de server y la lista
+  de canales, pero la pestaña `Channels` queda vacía; las pestañas aparecen si hay chat/screen share/soundboard.
+- `discord-bar`: barra con el canal, chips de miembros y 4 botones (`Mic · Sound · Screen · Leave`);
+  `callButtons: true` = sólo dos botones gigantes Mute/Deafen (sin canal ni miembros); `backgroundMode`
+  `discord`/`theme`/`custom`; `autoHide` (default `true`) la esconde fuera de llamada y con `false` muestra
+  "Not in a voice channel".
+- **Nada de eso se puede agrandar ni achicar**: los tamaños salen del CSS del panel (medido: widget 12×6 = 772×333 px,
+  columna izquierda 370 px, discos 50×50, chips 15 px + avatar 28). Los chips de miembros se achican solos con
+  scroll, pero en 12×4 ya tapan el nombre del canal.
+- `Screen` de la barra necesita un widget `discord` con `control: true` en alguna página (el `share` global depende de
+  eso); el botón **Screen** del layout `focus` abre la pestaña de compartir (elegir app / Choose on PC).
+- Reglas (`config.rules`): triggers disponibles = `session-waiting`, `session-busy`, `media-playing`,
+  `process-running`, `app-in-front`, `mic-in-use`, `camera-in-use`, `calendar-event`, `calendar-soon`, `obs-live`,
+  `cpu-above`, `cpu-temp-above`, `phone-battery-temp-above`, `phone-battery-below`, `phone-battery-above`,
+  `quota-above`, `quota-below`, `quota-error`, `quota-stale`, `review-requested`, `ci-failed`, `battery-low`,
+  `ping-high`, `website-down`, `trello-due`, `mail-unread`, `idle`, `time`, `push`, `always`. **No hay trigger de
+  Discord**; acciones: `goto`, `notify`, `push`, `shortcut`, `night`.
+
 ## No sirven en Windows
 
 | Widget | Motivo |
@@ -79,3 +102,7 @@ config quedan con sus defaults.
 
 Están en el `config.json` de `private-configs/phonebox` (primero `test-discord`, después las cuatro tandas). Cuando
 el dueño elija la home y las páginas definitivas, se borran las que sobren.
+
+- `test-discord` pasó a ser la página definitiva **`discord`** (2ª): un `discord-bar` 12×6 con `control: true`,
+  `autoHide: false` y `backgroundMode: theme`.
+- Se borraron `test-sonido2`, `test-micro` y `test-dev` (2026-12-17).

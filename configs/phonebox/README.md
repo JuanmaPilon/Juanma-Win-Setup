@@ -57,13 +57,18 @@ completo (164 tipos) está en `%LOCALAPPDATA%\PhoneBox\app\widgets.json` y las 3
 `templates.json` (`home`, `status`, `music-visualizer`, `ambient`, `daily`, ...). Se pueden mezclar widgets de
 distintos templates en una misma página. Qué widget se probó y qué necesita cada uno: `docs/phonebox-widgets.md`.
 
-### Páginas actuales (2026-12-16)
+### Páginas actuales (2026-12-17)
 
-El `config.json` de `private-configs/phonebox` tiene **32 páginas**: `home`, **21 páginas de prueba** (`test-*`) y
-las 10 originales (`status`, `work`→GitHub, `music`, `system`, `procs`, `deck`, `focus`, `daily`, `ambient`, `world`).
+El `config.json` de `private-configs/phonebox` tiene **29 páginas**: `home`, la página **`discord`** (2ª), **17
+páginas de prueba** (`test-*`) y las 10 originales (`status`, `work`→GitHub, `music`, `system`, `procs`, `deck`,
+`focus`, `daily`, `ambient`, `world`). Se borraron `test-sonido2`, `test-micro` y `test-dev` (2026-12-17).
 
-- **Home compacta**: `clock` 6×5 (status + weather), `media` 6×5 y los 4 `stat` (cpu, gpu, ram, net) en una sola
-  franja de 3×1 abajo. A `h=1` la tile pierde la mini gráfica (sparkline); con `h=2` vuelve.
+- **Home**: `clock` 4×2 (`status`, `weather`, `align: center`), `media` 4×3, `calendar` 4×4 y `quote` 4×3 a la
+  izquierda; a la derecha los `gauge` cpu/cputemp/gpu/gputemp/ram (2×2) + `stat` net (2×2). A `h=1` el `stat` pierde
+  la mini gráfica (sparkline); con `h=2` vuelve.
+- **`discord` (2ª)**: un `discord-bar` 12×6 con `control: true`, `autoHide: false` y `backgroundMode: theme` →
+  `Mic off · Sound · Screen · Leave` + chips de miembros y el canal arriba. Con `autoHide: false` muestra el
+  placeholder "Not in a voice channel" cuando no estás en un canal.
 - **Sin IA**: se sacó la página `ai` (AI quotas) y los widgets `quotas`, `quotaring` y `sessions` (PhoneBox todavía
   no soporta DeepSeek). Los bloques de integraciones de IA en la raíz (`claude`, `codexBar`, `cursor`, …) quedan con
   sus defaults: la app los reescribe igual y no se muestran en ningún lado.
@@ -72,6 +77,9 @@ las 10 originales (`status`, `work`→GitHub, `music`, `system`, `procs`, `deck`
 - **`status`** reacomodada tras sacar los rings: `battery` 0,0 3×3, `volume` 0,3 3×3, `topprocs` 3,0 9×6.
 - **`work`** quedó con sólo el widget `github` (0,0 12×6) y se renombró a **GitHub**; necesita el CLI `gh` en el PATH
   (hoy falla con "cannot find gh").
+- **Regla `discord-call`**: `mic-in-use` (match `Discord`) → `goto` página `discord`, `whileActive: false`. Estando
+  muteado en Discord el micrófono no está en uso y la regla no dispara; el panel espera `touchGraceSec` (20 s) sin
+  toques antes de cambiar de página. No hay trigger de Discord en las reglas (lista en `docs/phonebox-widgets.md`).
 - Las páginas **`test-*`** son para elegir combinaciones; cuando el dueño decida cuáles van, se borran las que
   sobren. `pagebuttons` (sin `ids`) sirve de índice de todas las páginas.
 
@@ -111,9 +119,10 @@ Discord no tiene un login compartido, hay que crear una aplicación propia de Di
 5. El secreto queda en `config.json` (por eso el módulo es privado) y el token en `discord-token.json`; si hay que
    rehacer el login, se borra ese archivo.
 
-Opciones de Settings → General → Discord que el dueño dejó activas: **Let shortcuts and custom widgets control
-Discord** (`discord.allowControl` → `POST /api/discord/mute|deafen|leave|join|inputmode` funcionan sin depender de
-un widget), **Show Discord chat** (`chat`) y **Start and stop Discord screen shares** (`screenShare`).
+Opciones de Settings → General → Discord en el config actual (2026-12-17): **Let shortcuts and custom widgets
+control Discord** (`discord.allowControl` → `POST /api/discord/mute|deafen|leave|join|inputmode` funcionan sin
+depender de un widget) y **Start and stop Discord screen shares** (`screenShare`) activas; **Show Discord chat**
+(`chat`) quedó **apagada** (sin pestaña Chat y sin botón 💬; con eso las pestañas del layout `focus` entran justas).
 
 | Widget             | Tamaño | Qué hace                                                                                                                                          |
 | ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -125,6 +134,16 @@ un widget), **Show Discord chat** (`chat`) y **Start and stop Discord screen sha
 
 - `control` viene **apagado** por defecto: sin eso el widget sólo muestra estado.
 - Fuera de un canal de voz la barra dice "Not in a voice channel" (y con `autoHide: true` se esconde).
+- `backgroundMode` de `discord-bar`: `discord` (azul, por defecto), `theme` (color de tarjeta del tema: no encandila
+  de noche) o `custom` + `backgroundColor`.
+- `callButtons: true` deja **sólo** Mute y Deafen (dos botones gigantes). Sin `callButtons` la barra muestra
+  `Mic · Sound · Screen · Leave` + nombre del canal y los chips de miembros (no se pueden ocultar).
+- El **Soundboard** sólo existe como pestaña del widget `discord` con `layout: focus` (no está en `discord-bar`), y
+  el layout `focus` es el único con botones redondos grandes; sus proporciones (columna izquierda 48 %, discos de
+  50 px, chips de 15 px) son fijas en el CSS del panel (no hay opción).
+- El botón `Screen` de la barra abre la vista de compartir del **primer widget `discord`** que haya en una página
+  habilitada: por eso `Test Varios` conserva su `discord` con `control: true` (si no hay ninguno, `share` queda en
+  `false` y el botón desaparece).
 - Probado en esta PC: `GET /api/discord` devolvió `connected: true` (usuario `Azzaio`) y `POST /api/discord/mute`
   alternó `muted` de verdad (se probó y se dejó como estaba).
 - Sin integrar Discord, los widgets de PC que mutean algo son `panic-mute` (audios + micrófonos) y `mics-camera-off`

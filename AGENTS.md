@@ -283,14 +283,23 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
   `/RL HIGHEST`). **La tarea está desregistrada**: se sacó cuando se emparejó el teléfono por Wi-Fi; el atajo
   `hub-restart` (`Hub-Restart.cmd`) corre el script directo si la tarea no existe. El par por Wi-Fi no queda
   recordado por defecto (`wifiAdb.autoConnect=false`, `phones: []`). Detalle en `configs/phonebox/README.md`.
-- **Panel de PhoneBox personalizado y Discord (2026-12-16).** El `config.json` privado tiene 32 páginas: `home`
-  compacta (reloj/media 6×5 y los 4 `stat` cpu/gpu/ram/net en una franja de 3×1), sin página ni widgets de IA
-  (`quotas`, `quotaring`, `sessions`; DeepSeek todavía sin soporte), `display.idleReturnSec = 0` (no vuelve solo al
-  home) y **21 páginas `test-*`** para elegir combinaciones (se borran cuando el dueño elija). Integración de
-  **Discord** activa (app propia en el Developer Portal, `discord.enabled`, secreto en `config.json`,
-  `allowControl=true`): widgets `discord`, `discord-bar` (`callButtons` = botones grandes de mute/deafen),
-  `discord-chat`, `discord-pings`. Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el
-  config y setup de Discord: `configs/phonebox/README.md`.
+- **Panel de PhoneBox personalizado y Discord (2026-12-17).** El `config.json` privado tiene 29 páginas: `home`, la
+  página **Discord** (2ª) y **17 `test-*`** para seguir eligiendo combinaciones (se borran cuando el dueño elija; ya
+  se sacaron `test-sonido2`, `test-micro` y `test-dev`). Sin página ni widgets de IA (`quotas`, `quotaring`,
+  `sessions`; DeepSeek todavía sin soporte) y `display.idleReturnSec = 0` (no vuelve solo al home).
+  - **Home**: `clock` 4×2 (`status`, `weather`, `align: center`), `media` 4×3, `calendar` 4×4, `quote` 4×3, y a la
+    derecha `gauge` cpu/cputemp/gpu/gputemp/ram (2×2) + `stat` net (2×2).
+  - **Discord** (página `discord`): un `discord-bar` 12×6 con `control: true`, `autoHide: false` y
+    `backgroundMode: theme` → `Mic off · Sound · Screen · Leave` + chips de miembros; fuera de un canal muestra el
+    placeholder "Not in a voice channel". `discord.chat = false` (sin pestaña Chat). El botón `Screen` necesita un
+    widget `discord` con `control: true` en alguna página (es el de `Test Varios`). `screenShare` y `allowControl`
+    siguen activos.
+  - **Regla** `discord-call`: `mic-in-use` (match `Discord`) → `goto` página `discord`, `whileActive: false`. Ojo:
+    muteado en Discord el mic no está en uso y no dispara. No hay trigger de Discord en las reglas.
+  - El layout `focus` del widget `discord` es el único con **Soundboard** (pestaña) y botones redondos grandes; sus
+    proporciones (48/52, discos de 50 px) y los chips de miembros son fijos en el CSS del panel.
+  - Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el config y setup de Discord:
+    `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
   (developer preview, ~297 MB) sólo se publica en GitHub; el paquete de Winget con ese nombre es un wrapper de
   terceros. Los instaladores quedan en `private-configs/manual-installs/{amd-chipset,deepseek-harness}`.
