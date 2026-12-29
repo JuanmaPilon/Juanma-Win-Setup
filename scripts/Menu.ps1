@@ -119,9 +119,10 @@ while ($true) {
             & (Join-Path $repoRoot 'scripts/Export-TerminalConfig.ps1')
             & (Join-Path $repoRoot 'scripts/Export-Wisp.ps1')
             & (Join-Path $repoRoot 'scripts/Export-PhoneBox.ps1')
+            & (Join-Path $repoRoot 'scripts/Export-Lhm.ps1')
             & (Join-Path $repoRoot 'scripts/Export-Network.ps1')
             Write-SetupRule
-            Write-SetupSuccess 'Export completed: environment variables, PowerToys, Windows UI, startup apps, terminal and Wisp.'
+            Write-SetupSuccess 'Export completed: environment variables, PowerToys, Windows UI, startup apps, terminal, Wisp, PhoneBox, LHM and network.'
         }
         '6' {
             Write-Host ''

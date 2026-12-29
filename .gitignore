@@ -55,3 +55,6 @@ configs/phonebox/**
 configs/network/**
 !configs/network/import.ps1
 !configs/network/README.md
+configs/lhm/**
+!configs/lhm/import.ps1
+!configs/lhm/README.md

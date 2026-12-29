@@ -31,6 +31,10 @@ It is designed to restore a machine to your preferred state quickly: install app
   (`scripts/Install-PhoneBoxUsbTask.ps1`) and is currently not registered. Includes the Discord integration
   (`discord` / `discord-bar` widgets for mute/deafen; needs your own Discord application — see `configs/phonebox/README.md`)
   and a set of `test-*` pages kept until the final panel is picked (`docs/phonebox-widgets.md`).
+- LibreHardwareMonitor (installed from Winget, portable): its settings file (`LibreHardwareMonitor.config`, next to
+  the exe) is exported to `private-configs/lhm` by `scripts/Export-Lhm.ps1` and restored by `configs/lhm/import.ps1`.
+  It is what feeds CPU temperature and power to PhoneBox (Remote Web Server on port 8085, run elevated) — see
+  `configs/lhm/README.md`.
 - Network adapter stability (Realtek Gaming 2.5GbE): Green Ethernet, EEE and interrupt moderation off, plus the
   adapter's power saving disabled. The only stage that needs an elevated session.
 - Wallpaper rotation by time band: the `Wallpaper rotation` scheduled task (at logon + every 2 hours) picks a random

@@ -72,7 +72,7 @@ Este es un **repo personal**: el dueño maneja las ramas y trabaja directo sobre
 | `docs/`                     | Notas de decisiones y cosas ya probadas                                                     |
 | `private-configs/`          | Backups reales. **GIT-IGNORED**                                                             |
 
-Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `phonebox`, `network`, `git`,
+Módulos de configuración: `powertoys`, `windows-ui`, `startup`, `terminal`, `wisp`, `phonebox`, `lhm`, `network`, `git`,
 `manual-installs` (manifiesto `apps.json` + docs).
 
 El backup de recuperación es **copiar la carpeta `private-configs/` completa** a un medio externo (USB,
@@ -304,7 +304,9 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
     *Options → Remote Web Server → Run* (puerto 8085 = `libreHardwareMonitorPort`). Si no está, el gauge de
     CPU temp queda en `—` y `/api/info` dice `"lhm": "unavailable"`. Como es portable no trae acceso en el menú
     Inicio (Wisp no lo ve): `scripts/Install-LhmShortcut.ps1` crea el `.lnk` en Start Menu con *Ejecutar como
-    administrador* (lo llama `Finalize.ps1`; `-Remove` lo borra).
+    administrador* (lo llama `Finalize.ps1`; `-Remove` lo borra). Su config (`LibreHardwareMonitor.config`, ~1 MB)
+    vive al lado del exe, no en `%APPDATA%`: la respalda `scripts/Export-Lhm.ps1` (`private-configs/lhm`) y la
+    restaura `configs/lhm/import.ps1` (cierra LHM antes, porque escribe la config al salir; ver `configs/lhm/README.md`).
   - Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el config y setup de Discord:
     `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness
