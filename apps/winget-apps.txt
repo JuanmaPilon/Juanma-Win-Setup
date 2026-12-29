@@ -39,3 +39,7 @@ AntoineAflalo.SoundSwitch
 # File search index: Wisp uses it for `?query` when it is running (fallback: Windows Search index).
 # It registers its own HKLM Run entry, so no startup entry needs to be exported.
 voidtools.Everything
+
+# CPU temperature/power for PhoneBox: Options -> Remote Web Server -> Run (port 8085, `libreHardwareMonitorPort`).
+# Portable zip from GitHub + the PawnIO driver (Winget dependency namazso.PawnIO).
+LibreHardwareMonitor.LibreHardwareMonitor

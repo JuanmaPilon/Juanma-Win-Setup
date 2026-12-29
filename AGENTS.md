@@ -298,6 +298,11 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
     muteado en Discord el mic no está en uso y no dispara. No hay trigger de Discord en las reglas.
   - El layout `focus` del widget `discord` es el único con **Soundboard** (pestaña) y botones redondos grandes; sus
     proporciones (48/52, discos de 50 px) y los chips de miembros son fijos en el CSS del panel.
+  - **LibreHardwareMonitor (2026-12-28)**: está en `apps/winget-apps.txt`
+    (`LibreHardwareMonitor.LibreHardwareMonitor`, portable + dependencia `namazso.PawnIO`; última release v0.9.6).
+    Es lo único que da `cputemp`/`cpupower`/`hotspot` a PhoneBox: hay que correrlo **elevado** con
+    *Options → Remote Web Server → Run* (puerto 8085 = `libreHardwareMonitorPort`). Si no está, el gauge de
+    CPU temp queda en `—` y `/api/info` dice `"lhm": "unavailable"`.
   - Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el config y setup de Discord:
     `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness

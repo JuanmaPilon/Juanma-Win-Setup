@@ -105,6 +105,11 @@ de **LibreHardwareMonitor**, pegándole a su servidor web en el puerto de `libre
 vacíos aunque estén en la página. LHM tiene que estar corriendo **elevado** (usa PawnIO, que instala su propio
 paquete) con *Options → Remote Web Server → Run*; el `listenerPort` queda guardado en su `.config`.
 
+Se instala desde Winget: `LibreHardwareMonitor.LibreHardwareMonitor` está en `apps/winget-apps.txt` (portable zip de
+GitHub, última release v0.9.6; arrastra la dependencia `namazso.PawnIO`). El proyecto commitea todos los días pero
+publica releases muy de a poco; la doc soporta también **MSI Afterburner** mientras corre, aunque con el web server
+de LHM respondiendo se usa sólo LHM.
+
 ## Integración con Discord
 
 Los widgets de Discord muestran el canal de voz en el que estás y permiten **mute / deafen / colgar** desde el
