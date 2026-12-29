@@ -23,4 +23,8 @@ else {
     Write-SetupWarning "No encontre $wallpapersRoot (falta clonar Juanma-Images): no se instala la rotacion de fondos."
 }
 
+# Atajo en el menu Inicio para LibreHardwareMonitor: es un zip portable (Winget no crea acceso) y
+# Wisp solo indexa shell:AppsFolder. El .lnk pide elevacion, que es lo que necesita para los sensores.
+& (Join-Path $RepositoryRoot 'scripts/Install-LhmShortcut.ps1') -DryRun:$DryRun
+
 Write-SetupSuccess 'Setup finalizado.'

@@ -302,7 +302,9 @@ hace `configs/network/import.ps1`, que sale sin tocar nada pero permite `-DryRun
     (`LibreHardwareMonitor.LibreHardwareMonitor`, portable + dependencia `namazso.PawnIO`; última release v0.9.6).
     Es lo único que da `cputemp`/`cpupower`/`hotspot` a PhoneBox: hay que correrlo **elevado** con
     *Options → Remote Web Server → Run* (puerto 8085 = `libreHardwareMonitorPort`). Si no está, el gauge de
-    CPU temp queda en `—` y `/api/info` dice `"lhm": "unavailable"`.
+    CPU temp queda en `—` y `/api/info` dice `"lhm": "unavailable"`. Como es portable no trae acceso en el menú
+    Inicio (Wisp no lo ve): `scripts/Install-LhmShortcut.ps1` crea el `.lnk` en Start Menu con *Ejecutar como
+    administrador* (lo llama `Finalize.ps1`; `-Remove` lo borra).
   - Inventario de widgets probados: `docs/phonebox-widgets.md`; cómo se edita el config y setup de Discord:
     `configs/phonebox/README.md`.
 - **Chipset AMD y DeepSeek Harness son manuales (2026-12-13).** El chipset B550 no está en Winget y DeepSeek Harness

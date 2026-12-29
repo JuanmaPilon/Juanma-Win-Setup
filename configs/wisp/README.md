@@ -86,6 +86,13 @@ El icono sale del `IconLocation` del `.lnk` (Wisp no tiene iconos propios para c
 son propios: los PNG aportados por el dueño, convertidos a `.ico` multi-tamaño (ver `assets/icons/README.md`).
 Wisp cachea los iconos al arrancar: después de cambiarlos, reiniciarlo (o *Rescan apps* desde el tray).
 
+También hay un acceso para **LibreHardwareMonitor**: `%APPDATA%\Microsoft\Windows\Start Menu\Programs\LibreHardwareMonitor.lnk`
+→ `%LOCALAPPDATA%\Programs\LibreHardwareMonitor\LibreHardwareMonitor.exe` (o la copia de `WinGet\Packages` si no
+existe la de `Programs`), con el flag **Ejecutar como administrador** (bit `0x2000` de LinkFlags). El zip portable
+de Winget no trae acceso: sin el `.lnk` Wisp no lo ve, y sin elevación LHM no lee los sensores. Lo crea
+`scripts/Install-LhmShortcut.ps1` (también lo llama `Finalize.ps1`; `-Remove` lo borra, `-DryRun` sólo muestra).
+Si no aparece en el launcher después de crearlo, *Rescan apps* o reiniciar Wisp: Wisp cachea la lista de apps.
+
 Los `.lnk` guardan la ruta **absoluta** del repo (y la del `.ico`): en otra máquina hay que recrearlos (plantilla;
 cambiar nombre, `.cmd` e icono):
 

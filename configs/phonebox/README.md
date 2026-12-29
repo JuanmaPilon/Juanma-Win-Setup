@@ -110,6 +110,10 @@ GitHub, última release v0.9.6; arrastra la dependencia `namazso.PawnIO`). El pr
 publica releases muy de a poco; la doc soporta también **MSI Afterburner** mientras corre, aunque con el web server
 de LHM respondiendo se usa sólo LHM.
 
+Como es portable no trae acceso en el menú Inicio, así que Wisp (que sólo indexa `shell:AppsFolder`) no lo ve.
+`scripts/Install-LhmShortcut.ps1` crea `%APPDATA%\Microsoft\Windows\Start Menu\Programs\LibreHardwareMonitor.lnk`
+con el flag **Ejecutar como administrador** (lo llama `Finalize.ps1`). `-Remove` lo borra.
+
 ## Integración con Discord
 
 Los widgets de Discord muestran el canal de voz en el que estás y permiten **mute / deafen / colgar** desde el
